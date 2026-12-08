@@ -10,6 +10,7 @@ import {
 } from "~/components/ui/collapsible";
 import { getSkillIcon } from "~/components/game/ui/Sidebars/navigation-links";
 import { formatInt } from "~/components/game/actions/format";
+import { Skeleton } from "~/components/ui/skeleton";
 import type { SkillProgressResponse } from "./SkillProgressContext";
 
 /**
@@ -84,9 +85,10 @@ export function SkillProgressPanel({
         <CollapsibleContent>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {loading ? (
-              <span className="text-xs text-muted-foreground">
-                Loading progress…
-              </span>
+              <>
+                <Skeleton className="h-6 w-14" />
+                <Skeleton className="h-6 w-36" />
+              </>
             ) : progress ? (
               <>
                 <span className="rounded-md bg-secondary/50 px-2.5 py-1 text-xs font-semibold text-foreground">

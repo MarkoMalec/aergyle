@@ -2,6 +2,7 @@
 
 import { BarChart3, Clock, Package, Zap } from "lucide-react";
 import { formatInt } from "~/components/game/actions/format";
+import { Skeleton } from "~/components/ui/skeleton";
 import type { SkillMetrics } from "~/server/skills/metrics";
 
 /** "1d 0h 5m", the way a player reads time spent on a skill. */
@@ -59,9 +60,13 @@ export function SkillMetricsPanel({
             <span className="truncate text-[13px] text-text-secondary">
               {row.label}
             </span>
-            <span className="ml-auto shrink-0 text-[13px] font-semibold tabular-nums text-foreground">
-              {loading && !metrics ? "…" : row.value}
-            </span>
+            {loading && !metrics ? (
+              <Skeleton className="ml-auto h-4 w-16 shrink-0" />
+            ) : (
+              <span className="ml-auto shrink-0 text-[13px] font-semibold tabular-nums text-foreground">
+                {row.value}
+              </span>
+            )}
           </div>
         ))}
       </div>

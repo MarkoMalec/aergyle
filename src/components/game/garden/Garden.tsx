@@ -1,5 +1,6 @@
 "use client";
 
+import { GardenSkeleton } from "~/components/game/skills/SkillPageSkeletons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
@@ -354,12 +355,7 @@ export default function Garden() {
       toast.error(error instanceof Error ? error.message : "Failed to harvest"),
   });
 
-  if (gardenQuery.isLoading)
-    return (
-      <div className="game-panel-flat game-empty-state">
-        Walking out to the garden…
-      </div>
-    );
+  if (gardenQuery.isLoading) return <GardenSkeleton />;
   if (gardenQuery.isError) {
     return (
       <div className="game-panel-flat game-empty-state">

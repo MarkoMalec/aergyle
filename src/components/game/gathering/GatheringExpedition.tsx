@@ -1,5 +1,6 @@
 "use client";
 
+import { GatheringSkeleton } from "~/components/game/skills/SkillPageSkeletons";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -179,9 +180,7 @@ export default function GatheringExpedition() {
     return (
       <div className="space-y-6">
         {toolbar}
-        <div className="game-panel-flat game-empty-state">
-          Packing the satchel…
-        </div>
+        <GatheringSkeleton />
       </div>
     );
   }
