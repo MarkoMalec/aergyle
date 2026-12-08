@@ -44,3 +44,6 @@ yarn-error.log*
 
 # prisma client (Prisma ORM v7 output)
 /src/generated/prisma
+
+# rebalance backups (may contain player data)
+/prisma/rebalance/
