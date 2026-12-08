@@ -85,7 +85,7 @@ function FindRow({
           {rarityLabel(resource.rarity)}
         </span>
       </span>
-      {expected !== null && duration ? (
+      {/* {expected !== null && duration ? (
         expected >= 1 ? (
           <span
             className="shrink-0 rounded-[7px] bg-secondary/60 px-2 py-0.5 text-xs font-semibold tabular-nums"
@@ -101,7 +101,7 @@ function FindRow({
             {Math.max(1, Math.round(chanceOfAny(resource, duration) * 100))}%
           </span>
         )
-      ) : null}
+      ) : null} */}
     </li>
   );
 }
@@ -220,7 +220,7 @@ export function GatheringPlanner(props: {
                 Nothing grows here right now.
               </p>
             ) : (
-              <ul className="grid gap-2 sm:grid-cols-2">
+              <ul className="grid gap-2 sm:grid-cols-4">
                 {location.resources.map((resource, index) => (
                   <FindRow
                     key={

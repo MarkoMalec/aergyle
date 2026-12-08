@@ -1,0 +1,21 @@
+# Local dev database. `npm run db:local:up`, then `npm run db:local:pull` to copy production into it.
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: aergyle
+      MARIADB_DATABASE: aergyle_game
+      MARIADB_USER: aergyle
+      MARIADB_PASSWORD: aergyle
+    ports:
+      - "3306:3306"
+    volumes:
+      - aergyle-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  aergyle-db:

@@ -463,7 +463,7 @@ export function HuntingBriefing(props: {
               No animals roam here right now.
             </p>
           ) : (
-            <ul className="space-y-2">
+            <ul className="space-y-2 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0">
               {ground.creatures.map((animal) => (
                 <AnimalRow
                   key={animal.id}

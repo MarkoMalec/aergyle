@@ -9,6 +9,8 @@
     "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
+    "db:local:up": "docker compose up -d --wait db",
+    "db:local:pull": "bash scripts/pull-prod-db.sh",
     "db:seed": "tsx prisma/seed.ts",
     "db:seed:atlas": "node --import tsx scripts/seedAtlasEquipment.ts",
     "db:seed:vocations": "node --import tsx scripts/seedVocationExpansion.ts",
