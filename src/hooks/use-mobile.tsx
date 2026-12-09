@@ -17,3 +17,17 @@ export function useIsMobile() {
 
   return !!isMobile
 }
+
+/**
+ * A panel that starts open on desktop and closed on phones. Until the player
+ * toggles it, `hideOnPhone` lets CSS decide, so nothing flashes open on load.
+ */
+export function useOpenOnDesktop() {
+  const isMobile = useIsMobile()
+  const [choice, setChoice] = React.useState<boolean | null>(null)
+  return {
+    open: choice ?? !isMobile,
+    onOpenChange: setChoice,
+    hideOnPhone: choice === null ? "max-md:hidden" : "",
+  }
+}

@@ -95,7 +95,7 @@ export function SidebarHeader({
       <div className="game-sidebar-head">
         <Link
           href="/inventory"
-          className="game-brand game-brand--rail"
+          className="game-brand game-brand--rail max-md:hidden"
           onClick={onNavigate}
           aria-label="Aergyle"
         >
@@ -173,7 +173,8 @@ export function SidebarHeader({
           </Tooltip>
         </div>
 
-        <button type="button" className="game-rail-search" onClick={onSearch}>
+        {/* The phone island has its own search key. */}
+        <button type="button" className="game-rail-search max-md:hidden" onClick={onSearch}>
           <Search size={15} aria-hidden="true" />
           <span>Search</span>
           <kbd className="game-kbd">{isMac ? "⌘ K" : "Ctrl K"}</kbd>

@@ -1,27 +1,27 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, Menu } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { NewQuestsDot } from "~/components/game/settlements/NewQuestsDot";
 import { addSkillProgressEventListener } from "~/components/game/skills/skillProgressEvents";
-import { Button } from "~/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "~/components/ui/collapsible";
 import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "~/components/ui/sheet";
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerTitle,
+} from "~/components/ui/drawer";
 import type { SkillLevels } from "~/server/skills/levels";
 import { GameSearch } from "./GameSearch";
+import { MobileIsland } from "./MobileIsland";
 import { SidebarHeader } from "./SidebarHeader";
 import {
   buildNavigationGroups,
@@ -111,24 +111,35 @@ export default function GameNavigation({
               {group.title}
               <ChevronDown aria-hidden="true" />
             </CollapsibleTrigger>
-            <CollapsibleContent>
+            {/* In the phone menu each group is a grid of tiles. */}
+            <CollapsibleContent className="max-md:grid max-md:grid-cols-3 max-md:gap-1.5 max-md:pt-1">
               {group.links.map((link) => {
-                const { label, href, icon: Icon, trackKey } = link;
+                const { label, href, icon: Icon, trackKey, image } = link;
                 const level = trackKey ? levels.data?.[trackKey] : undefined;
                 return (
                   <Link
                     key={href}
                     href={href}
-                    className="game-nav-link"
+                    className="game-nav-link max-md:isolate max-md:m-0 max-md:overflow-hidden max-md:h-[72px] max-md:flex-col max-md:justify-center max-md:gap-1.5 max-md:bg-secondary/30 max-md:px-1 max-md:text-xs max-md:[&>svg]:h-5 max-md:[&>svg]:w-5"
                     onClick={close}
                     aria-current={
                       isLinkSelected(link, pathname) ? "page" : undefined
                     }
                   >
+                    {image ? (
+                      // Only the phone tiles show it; hidden + lazy never loads on desktop.
+                      <Image
+                        src={image}
+                        alt=""
+                        fill
+                        sizes="540px"
+                        className="-z-10 object-cover opacity-[0.22] [mask-image:linear-gradient(to_bottom,black_30%,transparent)] md:hidden"
+                      />
+                    ) : null}
                     <Icon aria-hidden="true" />
                     <span className="game-nav-text">{label}</span>
                     {trackKey ? (
-                      <span className="game-nav-level">Lv. {level ?? 1}</span>
+                      <span className="game-nav-level max-md:absolute max-md:right-1 max-md:top-1 max-md:px-1 max-md:text-[9px]">Lv. {level ?? 1}</span>
                     ) : null}
                     {href === "/region" ? <NewQuestsDot /> : null}
                   </Link>
@@ -144,31 +155,21 @@ export default function GameNavigation({
   return (
     <>
       <aside className="game-sidebar">{contents}</aside>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="secondary"
-            size="icon"
-            className="game-mobile-trigger md:hidden"
-            aria-label="Open navigation"
-          >
-            <Menu size={20} />
-            {/* The Region link's dot is out of sight in the closed menu. */}
-            <NewQuestsDot />
-          </Button>
-        </SheetTrigger>
-        <SheetContent
-          side="left"
-          className="flex w-[min(300px,88vw)] flex-col gap-0 bg-sidebar p-0"
-        >
-          <SheetTitle className="sr-only">Aergyle navigation</SheetTitle>
-          <SheetDescription className="sr-only">
+      <MobileIsland
+        groups={groups}
+        onSearch={() => setSearchOpen(true)}
+        onMenu={() => setOpen(true)}
+      />
+      <Drawer open={open} onOpenChange={setOpen} shouldScaleBackground={false}>
+        <DrawerContent className="h-[88dvh] border-0 bg-sidebar pb-[env(safe-area-inset-bottom)] md:hidden">
+          <DrawerTitle className="sr-only">Aergyle navigation</DrawerTitle>
+          <DrawerDescription className="sr-only">
             Your character, the world, settlements, dungeons, bestiary,
             vocations and marketplace.
-          </SheetDescription>
+          </DrawerDescription>
           {contents}
-        </SheetContent>
-      </Sheet>
+        </DrawerContent>
+      </Drawer>
       <GameSearch
         groups={groups}
         open={searchOpen}

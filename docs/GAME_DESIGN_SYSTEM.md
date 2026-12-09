@@ -181,7 +181,7 @@ Entries are compact: 32px rows, a 17px icon, a 13px label, and — for a skill �
 
 The rail header holds, in order: the mark, a character card (avatar, name, level) that opens the profile, a six-button utility row, and the search box. Utility buttons are 32px and icon-only, each with a shadcn tooltip naming it; features that do not exist yet (notifications, messages, friends, settings) say "work in progress" in that tooltip and do nothing when pressed. Pins open a popover listing up to five player-chosen shortcuts and a button that pins or unpins the page they are on; pins are kept in the browser, not on the character. Search opens a cmdk dialog (Ctrl/Cmd + K) over pages, items, beasts, NPCs and settlements, served by `/api/search`. The rail has no footer.
 
-The mobile rail becomes a Radix Sheet, opened by a labelled menu button. Escape closes it, focus is trapped while open, and focus returns to the trigger. Link activation closes the sheet. Profile links to the player's own `/@Name` and Inventory to `/inventory`. My listings has its own navigation destination.
+Below 768px the rail is replaced by the **island**: a floating, blurred bar over the bottom edge (`MobileIsland`, tabs from `ISLAND_HREFS` in `navigation-links.ts`) with Inventory, Region, a gold search key in the middle, Marketplace and Menu. Menu opens the rail's contents in a swipe-to-dismiss bottom drawer (vaul), where each group becomes a 3-column grid of tiles; the logo and search box are hidden there because the island has them. Menu carries a dot when notifications, messages or friend requests wait. Link activation closes the drawer. The top bar shows the avatar and level at the left. The shell pads with `env(safe-area-inset-*)` and the root viewport uses `viewport-fit=cover`, so a home-screen launch looks like a native app. Profile links to the player's own `/@Name` and Inventory to `/inventory`. My listings has its own navigation destination.
 
 Future notifications: a small filled dot plus an accessible count/name, or a compact count at the right. Never use an unexplained blinking dot.
 
@@ -271,7 +271,7 @@ Future exceptionally rare reveals may use a single restrained sweep across the s
 
 Required review sizes: **1440×1000**, **1024×768**, **768×1024**, **390×844**, and **320×740**.
 
-Below 768px, remove the permanent rail/inset and expose the menu Sheet. At 1100px, stack vocation and marketplace columns. Below 1280px the profile stacks to one column; below 640px the hero puts its meters and stats under the avatar row. The equipment keeps its body arrangement at every breakpoint.
+Below 768px, remove the permanent rail/inset and show the island and its menu drawer; page content clears the island at the bottom. At 1100px, stack vocation and marketplace columns. Below 1280px the profile stacks to one column; below 640px the hero puts its meters and stats under the avatar row. The equipment keeps its body arrangement at every breakpoint.
 
 Do not shrink text to make columns fit. Wrap descriptions and action rows. Preserve 68px inventory cells and 44px minimum garden cells; a very narrow garden can scroll within its own region without changing which plot is where. Map and market tables can scroll locally. Let dialogs scroll vertically and ensure the close action remains reachable.
 

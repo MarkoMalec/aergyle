@@ -88,7 +88,7 @@ export function GameSearch({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-w-xl gap-0 overflow-hidden p-0"
+        className="max-w-xl gap-0 overflow-hidden p-0 max-md:top-[max(12px,env(safe-area-inset-top))] max-md:translate-y-0"
         aria-describedby={undefined}
       >
         <DialogTitle className="sr-only">Search Aergyle</DialogTitle>

@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import Image from "next/image";
 import { ChevronDown } from "lucide-react";
 import {
@@ -11,6 +10,7 @@ import {
 import { getSkillIcon } from "~/components/game/ui/Sidebars/navigation-links";
 import { formatInt } from "~/components/game/actions/format";
 import { Skeleton } from "~/components/ui/skeleton";
+import { useOpenOnDesktop } from "~/hooks/use-mobile";
 import type { SkillProgressResponse } from "./SkillProgressContext";
 
 /**
@@ -29,12 +29,12 @@ export function SkillProgressPanel({
   progress: SkillProgressResponse | null;
   loading: boolean;
 }) {
-  const [open, setOpen] = useState(true);
+  const { open, onOpenChange, hideOnPhone } = useOpenOnDesktop();
   const Icon = getSkillIcon(skillName);
   const percent = progress ? Math.floor(progress.xpProgress) : 0;
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen} className="game-panel-flat">
+    <Collapsible open={open} onOpenChange={onOpenChange} className="game-panel-flat">
       <CollapsibleTrigger className="flex w-full items-center gap-3 rounded-lg px-4 pb-3 pt-4 text-left">
         {icon ? (
           <Image
@@ -82,7 +82,7 @@ export function SkillProgressPanel({
           />
         </div>
 
-        <CollapsibleContent>
+        <CollapsibleContent className={hideOnPhone}>
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             {loading ? (
               <>

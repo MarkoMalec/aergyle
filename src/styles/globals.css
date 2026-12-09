@@ -400,9 +400,6 @@
     background: hsl(var(--primary) / 0.14);
     color: hsl(var(--primary));
   }
-  .game-mobile-trigger {
-    display: none;
-  }
   .game-page-heading {
     display: flex;
     justify-content: space-between;
@@ -2417,23 +2414,18 @@
     padding-left: 0;
   }
   .game-content {
-    padding: 0 16px 32px;
+    /* Clears the floating island (52px + its gap) and the home bar. */
+    padding: 0 16px calc(84px + env(safe-area-inset-bottom));
   }
   .game-sidebar {
     display: none;
   }
   .game-topbar {
-    min-height: 68px;
-    /* Clears the fixed 40px menu trigger at left: 16px, plus an 8px gap. */
-    padding-left: 63px;
-    margin-bottom: 24px;
-  }
-  .game-mobile-trigger {
-    display: inline-flex;
-    position: fixed;
-    top: 14px;
-    left: 16px;
-    z-index: var(--z-navigation);
+    min-height: 60px;
+    padding-top: env(safe-area-inset-top);
+    margin-bottom: 20px;
+    background: hsl(var(--background) / 0.72);
+    backdrop-filter: blur(16px) saturate(1.4);
   }
   .game-page-heading {
     align-items: start;

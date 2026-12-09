@@ -48,6 +48,8 @@ export function getSkillIcon(skillName: string): LucideIcon {
 export type NavigationSkill = {
   name: string;
   category: "VOCATION" | "CRAFTING";
+  /** The skill page's banner art, shown faintly behind its phone-menu tile. */
+  banner?: string | null;
 };
 
 export type NavigationLink = {
@@ -58,6 +60,7 @@ export type NavigationLink = {
   nested?: true | string;
   /** Progression track key, when the entry carries a mastery level. */
   trackKey?: string;
+  image?: string;
 };
 
 export type NavigationGroup = {
@@ -76,8 +79,9 @@ export function buildNavigationGroups(
   const skillLinks = (category: NavigationSkill["category"]) =>
     skills
       .filter((skill) => skill.category === category)
-      .map(({ name }) => ({
+      .map(({ name, banner }) => ({
         label: name,
+        image: banner ?? undefined,
         href: `/skills/${encodeURIComponent(name)}`,
         icon: getSkillIcon(name),
         trackKey: toVocationalActionTypeFromSkillName(name) ?? undefined,
@@ -126,6 +130,9 @@ export function buildNavigationGroups(
 
   return groups.filter((group) => group.links.length > 0);
 }
+
+/** The phone island's tabs: two before the search key, one after it, then Menu. */
+export const ISLAND_HREFS = ["/inventory", "/region", "/marketplace"];
 
 /** Whether `pathname` is the link's page, or a page nested below it. */
 export function isLinkSelected(link: NavigationLink, pathname: string) {

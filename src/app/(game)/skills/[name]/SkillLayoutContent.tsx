@@ -109,7 +109,8 @@ const SkillLayoutContent = ({
             {children}
           </SkillProgressProvider>
         </div>
-        <div className="min-w-0 space-y-6">
+        {/* Once the columns stack, the sidebar leads. */}
+        <div className="min-w-0 space-y-6 max-[1100px]:-order-1">
           <section>
             <h2 className="game-section-label">Nearby</h2>
             <NearbyPlayers />
