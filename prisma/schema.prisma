@@ -59,7 +59,7 @@ model User {
   // Total (lifetime) XP. Level is derived from `LevelXpThreshold`.
   // NOTE: existing DBs may have legacy "XP within level" values; code normalizes lazily.
   experience              BigInt                         @default(0)
-  gold                    Decimal                        @default(0) @db.Decimal(10, 2)
+  gold                    Decimal                        @default(0) @db.Decimal(15, 2)
   // Activities that ended up to this moment have been shown or witnessed.
   summariesSeenAt         DateTime?
   activitySummaries       ActivitySummary[]
@@ -613,8 +613,8 @@ model MarketBuyOrder {
   rarity            ItemRarity
   quantity          Int
   remainingQuantity Int
-  pricePerItem      Decimal           @db.Decimal(10, 2)
-  reservedGold      Decimal           @db.Decimal(10, 2)
+  pricePerItem      Decimal           @db.Decimal(15, 2)
+  reservedGold      Decimal           @db.Decimal(15, 2)
   status            MarketOrderStatus @default(OPEN)
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
@@ -635,10 +635,10 @@ model MarketTransaction {
   rarity       ItemRarity
   enchantLevel Int                     @default(0)
   quantity     Int
-  unitPrice    Decimal                 @db.Decimal(10, 2)
-  grossAmount  Decimal                 @db.Decimal(10, 2)
-  taxAmount    Decimal                 @db.Decimal(10, 2)
-  netAmount    Decimal                 @db.Decimal(10, 2)
+  unitPrice    Decimal                 @db.Decimal(15, 2)
+  grossAmount  Decimal                 @db.Decimal(15, 2)
+  taxAmount    Decimal                 @db.Decimal(15, 2)
+  netAmount    Decimal                 @db.Decimal(15, 2)
   source       MarketTransactionSource
   executedAt   DateTime                @default(now())
 
@@ -1852,7 +1852,7 @@ model NpcOffer {
   id              Int       @id @default(autoincrement())
   npcId           Int
   itemId          Int
-  price           Decimal   @db.Decimal(10, 2)
+  price           Decimal   @db.Decimal(15, 2)
   availableFrom   DateTime?
   availableUntil  DateTime?
   requiredStageId Int?
@@ -1890,7 +1890,7 @@ model Quest {
   description     String?     @db.Text
   repeat          QuestRepeat @default(ONCE)
   requiredLevel   Int         @default(1)
-  rewardGold      Decimal     @default(0) @db.Decimal(10, 2)
+  rewardGold      Decimal     @default(0) @db.Decimal(15, 2)
   rewardXp        Int         @default(0)
   // Hidden from players until this community project stage is reached.
   requiredStageId Int?
@@ -2079,7 +2079,7 @@ model CommunityProjectStage {
   completedAt DateTime?
   // Its unlocks and effects apply now (see ProjectUnlockMode).
   active      Boolean   @default(false)
-  rewardGold  Decimal   @default(0) @db.Decimal(10, 2)
+  rewardGold  Decimal   @default(0) @db.Decimal(15, 2)
   rewardXp    Int       @default(0)
 
   project         CommunityProject              @relation(fields: [projectId], references: [id], onDelete: Cascade)
@@ -2147,7 +2147,7 @@ model CommunityProjectReward {
   projectId Int
   stageId   Int
   round     Int
-  gold      Decimal   @default(0) @db.Decimal(10, 2)
+  gold      Decimal   @default(0) @db.Decimal(15, 2)
   xp        Int       @default(0)
   // [{ itemId, quantity }]
   items     Json
@@ -2201,7 +2201,7 @@ model SettlementStorage {
   name         String   @default("Storage")
   description  String?  @db.Text
   // What renting it costs each player, once.
-  unlockCost   Decimal  @default(0) @db.Decimal(10, 2)
+  unlockCost   Decimal  @default(0) @db.Decimal(15, 2)
   // How many stacks it holds. Extra slots per player come later.
   slots        Int      @default(10)
   // Pin on the settlement map, in percent; unplaced when null.

@@ -3,8 +3,8 @@ import type { MarketStatsData } from "~/types/marketplace";
 
 export const MARKET_TAX_RATE = 0.12;
 export const MARKET_TAX_PERCENT = MARKET_TAX_RATE * 100;
-export const MARKET_DEFAULT_MAX_PRICE = 100_000;
-export const MARKET_MAX_GOLD_AMOUNT = 99_999_999.99;
+export const MARKET_DEFAULT_MAX_PRICE = 99_999_999_999;
+export const MARKET_MAX_GOLD_AMOUNT = 99_999_999_999.99;
 export const MARKET_MAX_OPEN_BUY_ORDERS = 50;
 
 export function roundGold(value: number): number {
