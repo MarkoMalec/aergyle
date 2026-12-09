@@ -2,6 +2,7 @@ import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { calculateMarketSale, roundGold } from "~/lib/marketplace";
 import { prisma } from "~/lib/prisma";
+import { getMarketConfig } from "~/server/marketplace/config";
 import { lockInventory } from "~/server/items/inventoryLock";
 import { getServerAuthSession } from "~/server/auth";
 import { grantStackableItemToInventory } from "~/server/items/grantItem";
@@ -46,6 +47,7 @@ export async function POST(req: NextRequest) {
     }
 
     const sellerId = session.user.id;
+    const { taxRate } = await getMarketConfig();
     const result = await prisma.$transaction(async (tx) => {
       const ownedItem = await tx.userItem.findUnique({
         where: { id: userItemId },
@@ -152,7 +154,7 @@ export async function POST(req: NextRequest) {
         }
         if (actualFill === 0) continue;
 
-        const sale = calculateMarketSale(unitPrice, actualFill);
+        const sale = calculateMarketSale(unitPrice, actualFill, taxRate);
         await tx.marketTransaction.create({
           data: {
             buyerId: order.userId,

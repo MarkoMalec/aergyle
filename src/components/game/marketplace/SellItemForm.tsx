@@ -6,10 +6,11 @@ import { ArrowUpFromLine, BadgeDollarSign } from "lucide-react";
 import toast from "react-hot-toast";
 import type { ItemRarity } from "~/generated/prisma/enums";
 import {
-  MARKET_TAX_PERCENT,
+  DEFAULT_MARKET_CONFIG,
   calculateMarketSale,
   estimateSellNow,
   fetchMarketStats,
+  roundGold,
 } from "~/lib/marketplace";
 import {
   inventoryQueryKeys,
@@ -148,14 +149,15 @@ export function SellItemForm({
   });
 
   const unitPrice = Number(price) || 0;
-  const listingSale = calculateMarketSale(unitPrice, quantity);
+  const taxRate = statsQuery.data?.taxRate ?? DEFAULT_MARKET_CONFIG.taxRate;
+  const listingSale = calculateMarketSale(unitPrice, quantity, taxRate);
   const levels = useMemo(
     () => statsQuery.data?.activeMarket.executableBuyOrderLevels ?? [],
     [statsQuery.data?.activeMarket.executableBuyOrderLevels],
   );
   const immediateSale = useMemo(
-    () => estimateSellNow(levels, quantity),
-    [levels, quantity],
+    () => estimateSellNow(levels, quantity, taxRate),
+    [levels, quantity, taxRate],
   );
   const median = statsQuery.data?.sales.medianPrice30d ?? null;
   const lowestAsk = statsQuery.data?.activeMarket.lowestAsk ?? null;
@@ -355,7 +357,7 @@ export function SellItemForm({
           </span>
         </div>
         <div className="mt-1 flex justify-between text-muted-foreground">
-          <span>Exchange tax ({MARKET_TAX_PERCENT}%)</span>
+          <span>Exchange tax ({roundGold(taxRate * 100)}%)</span>
           <span className="tabular-nums text-danger">
             −
             {(mode === "LIST"

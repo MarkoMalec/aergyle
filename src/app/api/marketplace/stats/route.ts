@@ -8,6 +8,10 @@ import {
   weightedMedianPrice,
 } from "~/lib/marketplace";
 import { prisma } from "~/lib/prisma";
+import {
+  activeListingWhere,
+  getMarketConfig,
+} from "~/server/marketplace/config";
 import { getServerAuthSession } from "~/server/auth";
 
 export const dynamic = "force-dynamic";
@@ -55,16 +59,10 @@ export async function GET(request: Request) {
     const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000);
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
+    const config = await getMarketConfig();
     const [listings, orders, transactions] = await Promise.all([
       prisma.userItem.findMany({
-        where: {
-          itemId,
-          rarity,
-          enchantLevel,
-          status: "LISTED",
-          isTradeable: true,
-          listedPrice: { not: null },
-        },
+        where: { ...activeListingWhere(config), itemId, rarity, enchantLevel },
         select: { listedPrice: true, quantity: true },
         orderBy: [{ listedPrice: "asc" }, { listedAt: "asc" }],
       }),
@@ -192,6 +190,7 @@ export async function GET(request: Request) {
       itemId,
       rarity,
       enchantLevel,
+      taxRate: config.taxRate,
       activeMarket: {
         lowestAsk,
         highestBid,

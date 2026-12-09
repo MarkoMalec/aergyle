@@ -626,6 +626,15 @@ model MarketBuyOrder {
   @@index([itemId, rarity, status, pricePerItem, createdAt])
 }
 
+// Marketplace rules set on /admin/marketplace; one row (id 1).
+model MarketConfig {
+  id          Int      @id @default(1)
+  taxRate     Float    @default(0.12) // Taken from the seller's gross on every sale.
+  maxListings Int      @default(20) // Open sell listings per player, expired ones included.
+  listingDays Int      @default(7) // Listings stop being shown after this; the seller withdraws them.
+  updatedAt   DateTime @updatedAt
+}
+
 // Immutable executions are the source of truth for price history and player history.
 model MarketTransaction {
   id           Int                     @id @default(autoincrement())

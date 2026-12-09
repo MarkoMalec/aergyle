@@ -10,6 +10,10 @@ import {
   roundGold,
 } from "~/lib/marketplace";
 import { prisma } from "~/lib/prisma";
+import {
+  activeListingWhere,
+  getMarketConfig,
+} from "~/server/marketplace/config";
 import { getServerAuthSession } from "~/server/auth";
 
 function isRarity(value: unknown): value is ItemRarity {
@@ -60,6 +64,7 @@ export async function POST(req: NextRequest) {
       );
     }
     const userId = session.user.id;
+    const config = await getMarketConfig();
     const order = await prisma.$transaction(async (tx) => {
       const [item, openOrderCount, lowestAsk] = await Promise.all([
         tx.item.findUnique({
@@ -69,12 +74,10 @@ export async function POST(req: NextRequest) {
         tx.marketBuyOrder.count({ where: { userId, status: "OPEN" } }),
         tx.userItem.findFirst({
           where: {
+            ...activeListingWhere(config),
             itemId,
             rarity,
-            status: "LISTED",
-            isTradeable: true,
             userId: { not: userId },
-            listedPrice: { not: null },
           },
           orderBy: [{ listedPrice: "asc" }, { listedAt: "asc" }],
           select: { listedPrice: true },

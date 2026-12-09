@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { calculateMarketSale, roundGold } from "~/lib/marketplace";
 import { prisma } from "~/lib/prisma";
 import { getServerAuthSession } from "~/server/auth";
+import { getMarketConfig, listingExpiresAt } from "~/server/marketplace/config";
 import {
   hydrateEffectiveItemStats,
   ITEM_BALANCE_RELATIONS,
@@ -18,7 +19,8 @@ export async function GET() {
     }
     const userId = session.user.id;
 
-    const [sellListings, buyOrders] = await Promise.all([
+    const [config, sellListings, buyOrders] = await Promise.all([
+      getMarketConfig(),
       prisma.userItem.findMany({
         where: { userId, status: "LISTED" },
         include: {
@@ -34,10 +36,31 @@ export async function GET() {
         orderBy: { createdAt: "desc" },
       }),
     ]);
-    const effectiveSellListings = await hydrateEffectiveItemStats(sellListings);
+    const now = Date.now();
+    const sales = sellListings.map((listing) =>
+      calculateMarketSale(
+        listing.listedPrice ?? 0,
+        listing.quantity,
+        config.taxRate,
+      ),
+    );
+    const effectiveSellListings = (
+      await hydrateEffectiveItemStats(sellListings)
+    ).map((listing, index) => {
+      const expiresAt = listing.listedAt
+        ? listingExpiresAt(listing.listedAt, config)
+        : null;
+      return {
+        ...listing,
+        expiresAt,
+        expired: expiresAt != null && expiresAt.getTime() <= now,
+        net: sales[index]!.net,
+      };
+    });
 
-    const listingValues = sellListings.map((listing) =>
-      calculateMarketSale(listing.listedPrice ?? 0, listing.quantity),
+    // Expired listings can no longer sell, so they add nothing to the proceeds.
+    const listingValues = sales.filter(
+      (_, index) => !effectiveSellListings[index]!.expired,
     );
     const sellGross = roundGold(
       listingValues.reduce((sum, value) => sum + value.gross, 0),
@@ -54,6 +77,7 @@ export async function GET() {
 
     return NextResponse.json({
       sellListings: effectiveSellListings,
+      maxListings: config.maxListings,
       buyOrders: buyOrders.map((order) => ({
         ...order,
         pricePerItem: Number(order.pricePerItem),

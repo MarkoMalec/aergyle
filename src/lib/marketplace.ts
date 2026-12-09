@@ -1,19 +1,29 @@
 import type { ItemRarity } from "~/generated/prisma/enums";
 import type { MarketStatsData } from "~/types/marketplace";
 
-export const MARKET_TAX_RATE = 0.12;
-export const MARKET_TAX_PERCENT = MARKET_TAX_RATE * 100;
 export const MARKET_DEFAULT_MAX_PRICE = 99_999_999_999;
 export const MARKET_MAX_GOLD_AMOUNT = 99_999_999_999.99;
 export const MARKET_MAX_OPEN_BUY_ORDERS = 50;
+
+/** Used until an admin saves MarketConfig (and by the sell form before its stats load). */
+export const DEFAULT_MARKET_CONFIG = {
+  taxRate: 0.12,
+  maxListings: 20,
+  listingDays: 7,
+};
 
 export function roundGold(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
 }
 
-export function calculateMarketSale(unitPrice: number, quantity: number) {
+/** taxRate comes from MarketConfig (getMarketConfig on the server, the stats API on the client). */
+export function calculateMarketSale(
+  unitPrice: number,
+  quantity: number,
+  taxRate: number,
+) {
   const gross = roundGold(unitPrice * quantity);
-  const tax = roundGold(gross * MARKET_TAX_RATE);
+  const tax = roundGold(gross * taxRate);
   const net = roundGold(gross - tax);
 
   return { gross, tax, net };
@@ -47,6 +57,7 @@ export type MarketPriceSample = {
 export function estimateSellNow(
   levels: readonly BuyOrderLevel[],
   requestedQuantity: number,
+  taxRate: number,
 ) {
   let remaining = Math.max(0, Math.floor(requestedQuantity));
   let filledQuantity = 0;
@@ -60,7 +71,7 @@ export function estimateSellNow(
     if (fill <= 0) continue;
 
     filledQuantity += fill;
-    const levelSale = calculateMarketSale(level.price, fill);
+    const levelSale = calculateMarketSale(level.price, fill, taxRate);
     gross += levelSale.gross;
     tax += levelSale.tax;
     remaining -= fill;

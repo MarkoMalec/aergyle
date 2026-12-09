@@ -4,6 +4,10 @@ import { ItemRarity as ItemRarityEnum } from "~/generated/prisma/enums";
 import type { ItemRarity } from "~/generated/prisma/enums";
 import type { Prisma } from "~/generated/prisma/client";
 import { prisma } from "~/lib/prisma";
+import {
+  activeListingWhere,
+  getMarketConfig,
+} from "~/server/marketplace/config";
 import { hydrateEffectiveItemStats } from "~/server/items/effectiveStats";
 
 export const dynamic = "force-dynamic";
@@ -91,16 +95,16 @@ export async function GET(
       );
     }
 
+    const active = activeListingWhere(await getMarketConfig());
+
     // The levels on offer (not paged: at most 21 groups) for this item + rarity.
     const levelGroups = cursor
       ? []
       : await prisma.userItem.groupBy({
           by: ["enchantLevel"],
           where: {
-            status: "LISTED",
-            isTradeable: true,
+            ...active,
             itemId: itemTemplateId,
-            listedPrice: { not: null },
             ...(rarity ? { rarity } : {}),
           },
           _min: { listedPrice: true },
@@ -127,11 +131,8 @@ export async function GET(
 
     // Build where clause for this specific item template
     const where: Prisma.UserItemWhereInput = {
-      status: "LISTED",
-      isTradeable: true,
+      ...active,
       itemId: itemTemplateId,
-      listedPrice: { not: null },
-      listedAt: { not: null },
       ...(enchantLevel != null ? { enchantLevel } : {}),
     };
 
@@ -241,11 +242,7 @@ export async function GET(
     let availableRarities: string[] = [];
     if (!cursor) {
       const raritiesResult = await prisma.userItem.findMany({
-        where: {
-          status: "LISTED",
-          isTradeable: true,
-          itemId: itemTemplateId,
-        },
+        where: { ...active, itemId: itemTemplateId },
         select: {
           rarity: true,
         },

@@ -13,6 +13,7 @@ import {
   parsePositiveGold,
   roundGold,
 } from "~/lib/marketplace";
+import { getMarketConfig } from "~/server/marketplace/config";
 
 /**
  * List an item on the marketplace
@@ -87,6 +88,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const config = await getMarketConfig();
     const { listedItem, itemName, quantityListed } = await prisma.$transaction(
       async (tx) => {
         const userItem = await tx.userItem.findUnique({
@@ -132,6 +134,16 @@ export async function POST(req: NextRequest) {
 
         const inventory = await lockInventory(tx, userId);
         if (!inventory) return throwHttp(404, "Inventory not found");
+        // Counted under the inventory lock, so parallel requests cannot pass the cap together.
+        const openListings = await tx.userItem.count({
+          where: { userId, status: "LISTED" },
+        });
+        if (openListings >= config.maxListings) {
+          throwHttp(
+            400,
+            `You can have up to ${config.maxListings} sell listings. Withdraw one first.`,
+          );
+        }
         const slots = normalizeInventorySlots(
           inventory.slots,
           inventory.maxSlots,

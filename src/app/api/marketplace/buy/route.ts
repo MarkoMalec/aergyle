@@ -1,6 +1,10 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { MARKET_MAX_GOLD_AMOUNT, calculateMarketSale } from "~/lib/marketplace";
+import {
+  activeListingWhere,
+  getMarketConfig,
+} from "~/server/marketplace/config";
 import { prisma } from "~/lib/prisma";
 import { lockInventory } from "~/server/items/inventoryLock";
 import { getServerAuthSession } from "~/server/auth";
@@ -45,9 +49,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const config = await getMarketConfig();
     const result = await prisma.$transaction(async (tx) => {
-      const listing = await tx.userItem.findUnique({
-        where: { id: userItemId },
+      const listing = await tx.userItem.findFirst({
+        where: { id: userItemId, ...activeListingWhere(config) },
         include: {
           itemTemplate: true,
           statModifiers: true,
@@ -55,11 +60,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      if (
-        !listing ||
-        listing.status !== "LISTED" ||
-        listing.listedPrice == null
-      ) {
+      if (!listing || listing.listedPrice == null) {
         fail(409, "This listing is no longer available");
       }
       if (listing.userId === buyerId) {
@@ -73,7 +74,7 @@ export async function POST(req: NextRequest) {
       }
 
       const unitPrice = listing.listedPrice;
-      const sale = calculateMarketSale(unitPrice, quantity);
+      const sale = calculateMarketSale(unitPrice, quantity, config.taxRate);
       if (sale.gross > MARKET_MAX_GOLD_AMOUNT) {
         fail(400, "This purchase is too large. Choose a smaller quantity.");
       }

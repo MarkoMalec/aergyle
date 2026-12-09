@@ -8,6 +8,10 @@ import type { ItemRarity, ItemType } from "~/generated/prisma/enums";
 import type { Prisma } from "~/generated/prisma/client";
 import { roundGold } from "~/lib/marketplace";
 import { prisma } from "~/lib/prisma";
+import {
+  activeListingWhere,
+  getMarketConfig,
+} from "~/server/marketplace/config";
 
 export const dynamic = "force-dynamic";
 
@@ -55,9 +59,9 @@ export async function GET(req: NextRequest) {
       listedPrice.lte = Math.max(0, maxPrice);
     }
 
+    const active = activeListingWhere(await getMarketConfig());
     const where: Prisma.UserItemWhereInput = {
-      status: "LISTED",
-      isTradeable: true,
+      ...active,
       listedPrice,
       ...(rarity ? { rarity } : {}),
       ...(itemType != null || search.length > 0
@@ -94,24 +98,14 @@ export async function GET(req: NextRequest) {
       prisma.item.findMany({
         where: {
           itemType: { not: null },
-          userItems: {
-            some: {
-              status: "LISTED",
-              isTradeable: true,
-              listedPrice: { not: null },
-            },
-          },
+          userItems: { some: active },
         },
         select: { itemType: true, sprite: true },
         distinct: ["itemType"],
         orderBy: { id: "asc" },
       }),
       prisma.userItem.findMany({
-        where: {
-          status: "LISTED",
-          isTradeable: true,
-          listedPrice: { not: null },
-        },
+        where: active,
         select: { rarity: true },
         distinct: ["rarity"],
       }),

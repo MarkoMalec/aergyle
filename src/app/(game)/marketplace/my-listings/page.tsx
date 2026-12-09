@@ -17,7 +17,6 @@ import {
 import PageHeading from "~/components/game/ui/PageHeading";
 import { CoinsIcon } from "~/components/game/ui/coins-icon";
 import { Button } from "~/components/ui/button";
-import { calculateMarketSale } from "~/lib/marketplace";
 import {
   inventoryQueryKeys,
   marketplaceQueryKeys,
@@ -176,7 +175,7 @@ export default function MyListingsPage() {
                 <ArrowUpFromLine className="h-4 w-4 text-primary" /> Sell offers
               </span>
             }
-            meta={`${query.data.sellListings.length} active`}
+            meta={`${query.data.sellListings.length} / ${query.data.maxListings} listed`}
             action={
               <Button asChild size="sm">
                 <Link href="/marketplace/sell">Sell an item</Link>
@@ -194,10 +193,6 @@ export default function MyListingsPage() {
                     <span className="sr-only">Actions</span>
                   </MarketTableHead>
                   {query.data.sellListings.map((listing) => {
-                    const sale = calculateMarketSale(
-                      listing.listedPrice ?? 0,
-                      listing.quantity,
-                    );
                     return (
                       <MarketTableRow key={listing.id} className={columns}>
                         <MarketItemCell
@@ -224,11 +219,25 @@ export default function MyListingsPage() {
                           <CoinsIcon size={14} />{" "}
                           {listing.listedPrice?.toLocaleString()}
                         </span>
-                        <span
-                          className={cn(wideCell, "font-semibold text-success")}
-                        >
-                          {sale.net.toLocaleString()}
-                        </span>
+                        {listing.expired ? (
+                          <span className={cn(wideCell, "text-xs text-danger")}>
+                            Expired
+                          </span>
+                        ) : (
+                          <span
+                            className={cn(
+                              wideCell,
+                              "font-semibold text-success",
+                            )}
+                            title={
+                              listing.expiresAt
+                                ? `Expires ${new Date(listing.expiresAt).toLocaleString()}`
+                                : undefined
+                            }
+                          >
+                            {listing.net.toLocaleString()}
+                          </span>
+                        )}
                         <Button
                           size="sm"
                           variant="ghost"

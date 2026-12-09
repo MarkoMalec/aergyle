@@ -51,6 +51,7 @@ const adminNavGroups: Array<{ label: string; items: NavItem[] }> = [
       { href: "/admin/item-graph", label: "Item graph" },
       { href: "/admin/rarity", label: "Rarity" },
       { href: "/admin/enchanting", label: "Enchanting" },
+      { href: "/admin/marketplace", label: "Marketplace" },
     ],
   },
   {

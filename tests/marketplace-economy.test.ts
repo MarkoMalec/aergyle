@@ -9,10 +9,23 @@ import {
 } from "../src/lib/marketplace";
 
 void test("market tax and seller proceeds are calculated from the full quantity", () => {
-  assert.deepEqual(calculateMarketSale(12.5, 8), {
+  assert.deepEqual(calculateMarketSale(12.5, 8, 0.12), {
     gross: 100,
     tax: 12,
     net: 88,
+  });
+});
+
+void test("market tax follows the configured rate", () => {
+  assert.deepEqual(calculateMarketSale(100_000, 1, 0.05), {
+    gross: 100_000,
+    tax: 5_000,
+    net: 95_000,
+  });
+  assert.deepEqual(calculateMarketSale(10, 1, 0), {
+    gross: 10,
+    tax: 0,
+    net: 10,
   });
 });
 
@@ -24,6 +37,7 @@ void test("sell now consumes the highest bids first and reports unfilled quantit
         { price: 8, quantity: 3 },
       ],
       7,
+      0.12,
     ),
     {
       filledQuantity: 5,
@@ -44,6 +58,7 @@ void test("sell now keeps per-order tax rounding exact", () => {
         { price: 0.05, quantity: 1 },
       ],
       2,
+      0.12,
     ),
     {
       filledQuantity: 2,

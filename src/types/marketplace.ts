@@ -93,6 +93,8 @@ export interface MarketStatsData {
   itemId: number;
   rarity: ItemRarity;
   enchantLevel: number;
+  /** MarketConfig.taxRate, for the sell form's previews. */
+  taxRate: number;
   activeMarket: {
     lowestAsk: number | null;
     highestBid: number | null;
@@ -138,8 +140,17 @@ export interface MarketBuyOrder {
   item: MarketplaceItemTemplate;
 }
 
+export interface MySellListing extends MarketplaceListing {
+  expiresAt: string | null;
+  /** Past its listing window: hidden from buyers until withdrawn. */
+  expired: boolean;
+  /** Seller's proceeds after the current tax. */
+  net: number;
+}
+
 export interface MyListingsResponse {
-  sellListings: MarketplaceListing[];
+  sellListings: MySellListing[];
+  maxListings: number;
   buyOrders: MarketBuyOrder[];
   summary: {
     sellListingCount: number;
