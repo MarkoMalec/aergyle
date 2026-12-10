@@ -38,6 +38,7 @@ export type PlayerProfile = {
   bio: string | null;
   createdAt: string;
   lastOnline: string;
+  commentsOpen: boolean;
   location: string | null;
   level: LevelProgress;
   currentHealth: number;
@@ -68,6 +69,7 @@ export const getPlayerProfile = cache(async function getPlayerProfile(
       bio: true,
       createdAt: true,
       last_online: true,
+      allowProfileComments: true,
       currentLocation: { select: { name: true } },
     },
   });
@@ -100,6 +102,7 @@ export const getPlayerProfile = cache(async function getPlayerProfile(
     bio: user.bio,
     createdAt: user.createdAt.toISOString(),
     lastOnline: user.last_online.toISOString(),
+    commentsOpen: user.allowProfileComments,
     location: user.currentLocation?.name ?? null,
     level,
     currentHealth: vitals.currentHealth,

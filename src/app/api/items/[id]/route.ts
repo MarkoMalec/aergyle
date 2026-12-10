@@ -24,6 +24,20 @@ export async function GET(
   if (!Number.isFinite(itemId) || itemId <= 0) {
     return NextResponse.json({ error: "Invalid item id" }, { status: 400 });
   }
+  // Optional: the card for a copy at this enchant level (marketplace offers).
+  const enchantLevel = Number(
+    request.nextUrl.searchParams.get("enchantLevel") ?? 0,
+  );
+  if (
+    !Number.isInteger(enchantLevel) ||
+    enchantLevel < 0 ||
+    enchantLevel > 20
+  ) {
+    return NextResponse.json(
+      { error: "Invalid enchant level" },
+      { status: 400 },
+    );
+  }
 
   const item = await prisma.item.findUnique({
     where: { id: itemId },
@@ -61,7 +75,7 @@ export async function GET(
   }
 
   const [effective] = await hydrateEffectiveItemStats([
-    { itemTemplate: item, statModifiers: [] },
+    { itemTemplate: item, statModifiers: [], enchantLevel },
   ]);
 
   return NextResponse.json({
@@ -75,6 +89,7 @@ export async function GET(
     twoHanded: item.twoHanded,
     requiredLevel: item.requiredLevel,
     rarity: item.rarity,
+    enchantLevel,
     stats: effective?.stats ?? [],
     healingAmount: item.healingAmount,
     foodEffectSeconds: item.foodEffectSeconds,

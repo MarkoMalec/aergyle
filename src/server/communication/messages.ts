@@ -304,11 +304,26 @@ export async function sendMessage(params: {
 
   const recipient = await prisma.user.findUnique({
     where: { id: recipientId },
-    select: { id: true },
+    select: { id: true, messagesFriendsOnly: true },
   });
   if (!recipient) throw new Error("Player not found");
 
   const pairKey = conversationPairKey(params.senderId, recipient.id);
+  // Friends-only blocks new threads; a thread that already exists stays open.
+  if (recipient.messagesFriendsOnly) {
+    const [friendship, existing] = await Promise.all([
+      prisma.friendship.findUnique({
+        where: {
+          userId_friendId: { userId: recipient.id, friendId: params.senderId },
+        },
+        select: { userId: true },
+      }),
+      prisma.conversation.findUnique({ where: { pairKey }, select: { id: true } }),
+    ]);
+    if (!friendship && !existing) {
+      throw new Error("This player only takes messages from friends");
+    }
+  }
   const now = new Date();
   const write = () =>
     prisma.$transaction(async (tx) => {

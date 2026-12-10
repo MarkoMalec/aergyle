@@ -157,7 +157,15 @@ export function SidebarHeader({
             }
           />
           <PinnedPagesMenu groups={groups} onNavigate={onNavigate} />
-          <SoonAction icon={Settings} label="Settings" />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link href="/settings" className="game-rail-action" onClick={onNavigate}>
+                <Settings size={15} aria-hidden="true" />
+                <span className="sr-only">Settings</span>
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Settings</TooltipContent>
+          </Tooltip>
           <Tooltip>
             <TooltipTrigger asChild>
               <button
@@ -252,26 +260,6 @@ function HubAction({
       <TooltipContent side="bottom">
         {count > 0 ? `${label} · ${count} new` : label}
       </TooltipContent>
-    </Tooltip>
-  );
-}
-
-/** A button for a feature that is coming, labelled as such. */
-function SoonAction({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          className="game-rail-action opacity-60"
-          aria-disabled="true"
-          onClick={(event) => event.preventDefault()}
-        >
-          <Icon size={15} aria-hidden="true" />
-          <span className="sr-only">{`${label} (work in progress)`}</span>
-        </button>
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{label} — work in progress</TooltipContent>
     </Tooltip>
   );
 }

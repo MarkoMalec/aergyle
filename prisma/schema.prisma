@@ -109,6 +109,12 @@ model User {
   friendRequestsReceived  FriendRequest[]                @relation("FriendRequestReceiver")
   // Consecutive failed enchants on any item; reset by any success.
   enchantFailStack        Int                            @default(0)
+  // Privacy settings, chosen on /settings.
+  appearOffline           Boolean                        @default(false)
+  showInNearby            Boolean                        @default(true)
+  allowFriendRequests     Boolean                        @default(true)
+  allowProfileComments    Boolean                        @default(true)
+  messagesFriendsOnly     Boolean                        @default(false)
 
   currentLocation Location? @relation("UserCurrentLocation", fields: [currentLocationId], references: [id], onDelete: SetNull)
 

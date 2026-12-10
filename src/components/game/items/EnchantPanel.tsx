@@ -48,6 +48,7 @@ import type { ItemWithStats } from "~/types/stats";
 import { rarityStyle } from "~/utils/rarity-colors";
 import { ItemRarityMark } from "~/utils/ui/rarity-mark";
 import { EnchantBadge } from "./EnchantBadge";
+import { SKIP_KEY, SOUND_KEY } from "./enchantPrefs";
 import { GrindSparks } from "./enchant-grind";
 import {
   playEnchantCharge,
@@ -114,9 +115,6 @@ type Requirement = {
   owned: number;
   accepts: (item: ItemWithStats) => boolean;
 };
-
-const SKIP_KEY = "aergyle:enchant-skip-animation";
-const SOUND_KEY = "aergyle:enchant-sound";
 
 const FAILURE_TEXT = {
   keep: "On failure you keep the item at its current level.",

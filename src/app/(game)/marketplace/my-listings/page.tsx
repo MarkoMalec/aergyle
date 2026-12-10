@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import toast from "react-hot-toast";
 import { MarketplaceNav } from "~/components/game/marketplace/MarketplaceNav";
 import {
+  ListingExpiry,
   MarketItemCell,
   MarketTable,
   MarketTableEmpty,
@@ -202,6 +203,7 @@ export default function MyListingsPage() {
                             enchantLevel: listing.enchantLevel,
                           }}
                         >
+                          <ListingExpiry expiresAt={listing.expiresAt} />
                           <span className="text-[11px] tabular-nums text-muted-foreground sm:hidden">
                             {listing.quantity} ×{" "}
                             {listing.listedPrice?.toLocaleString()}
@@ -229,11 +231,6 @@ export default function MyListingsPage() {
                               wideCell,
                               "font-semibold text-success",
                             )}
-                            title={
-                              listing.expiresAt
-                                ? `Expires ${new Date(listing.expiresAt).toLocaleString()}`
-                                : undefined
-                            }
                           >
                             {listing.net.toLocaleString()}
                           </span>

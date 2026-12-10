@@ -156,7 +156,7 @@ export async function postProfileComment(params: {
   const [profile, author, parent] = await Promise.all([
     prisma.user.findUnique({
       where: { id: params.profileId },
-      select: { name: true },
+      select: { name: true, allowProfileComments: true },
     }),
     prisma.user.findUnique({
       where: { id: params.authorId },
@@ -170,6 +170,9 @@ export async function postProfileComment(params: {
       : null,
   ]);
   if (!profile) throw new ProfileCommentError("Player not found", 404);
+  if (!profile.allowProfileComments && params.authorId !== params.profileId) {
+    throw new ProfileCommentError("Comments on this profile are closed", 403);
+  }
   if (params.parentId && (!parent || parent.profileId !== params.profileId)) {
     throw new ProfileCommentError("That comment is gone", 404);
   }

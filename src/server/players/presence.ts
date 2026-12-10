@@ -28,6 +28,8 @@ export async function touchLastOnline(userId: string, now = new Date()) {
     await prisma.user.updateMany({
       where: {
         id: userId,
+        // "Appear offline": last seen stays where it was when they turned it on.
+        appearOffline: false,
         last_online: { lt: new Date(nowMs - PRESENCE_WRITE_EVERY_MS) },
       },
       data: { last_online: now },

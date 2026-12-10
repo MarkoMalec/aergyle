@@ -35,6 +35,8 @@ export interface MarketplaceListing {
   quantity: number;
   listedPrice: number | null;
   listedAt: string | Date | null;
+  /** When the offer stops being visible to buyers. */
+  expiresAt?: string | null;
   isTradeable?: boolean;
   acquiredAt?: string | Date;
   itemTemplate: MarketplaceItemTemplate;

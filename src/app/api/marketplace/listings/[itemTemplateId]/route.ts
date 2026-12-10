@@ -7,6 +7,7 @@ import { prisma } from "~/lib/prisma";
 import {
   activeListingWhere,
   getMarketConfig,
+  listingExpiresAt,
 } from "~/server/marketplace/config";
 import { hydrateEffectiveItemStats } from "~/server/items/effectiveStats";
 
@@ -95,7 +96,8 @@ export async function GET(
       );
     }
 
-    const active = activeListingWhere(await getMarketConfig());
+    const config = await getMarketConfig();
+    const active = activeListingWhere(config);
 
     // The levels on offer (not paged: at most 21 groups) for this item + rarity.
     const levelGroups = cursor
@@ -227,7 +229,15 @@ export async function GET(
     const listings = hasMore
       ? listingsPlusOne.slice(0, limit)
       : listingsPlusOne;
-    const effectiveListings = await hydrateEffectiveItemStats(listings);
+    const effectiveListings = (await hydrateEffectiveItemStats(listings)).map(
+      (listing) => ({
+        ...listing,
+        // Shown only on the seller's own offer.
+        expiresAt: listing.listedAt
+          ? listingExpiresAt(listing.listedAt, config)
+          : null,
+      }),
+    );
     const last = listings[listings.length - 1];
     const nextCursor =
       hasMore && last?.listedPrice != null && last?.listedAt != null

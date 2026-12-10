@@ -60,6 +60,7 @@ export function ItemArtwork({
   return (
     <ItemInfoPopover
       itemId={itemId}
+      enchantLevel={enchantLevel}
       rarity={rarity}
       name={name}
       className="rounded-xl"

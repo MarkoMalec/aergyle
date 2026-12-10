@@ -113,6 +113,7 @@ const PlayerProfilePage = async ({ params }: { params: { tag: string } }) => {
             profileId={profile.id}
             profileName={profile.name}
             isOwner={isOwner}
+            closed={!profile.commentsOpen && !isOwner}
             initialPage={comments}
           />
         </StaticCharacterSheetProvider>

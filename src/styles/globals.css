@@ -1065,33 +1065,6 @@
     gap: 24px;
     align-items: start;
   }
-  .game-resource {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-inline: 20px;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    text-align: left;
-    border-radius: 12px;
-    background: hsl(var(--card));
-    transition:
-      border-color var(--duration-fast),
-      background var(--duration-fast);
-  }
-  .game-resource:hover {
-    background: hsl(var(--secondary));
-    border-color: hsl(var(--primary) / 0.6);
-  }
-  .game-resource[data-active="true"] {
-    border-color: hsl(var(--xp));
-    background: hsl(var(--xp) / 0.08);
-  }
-  .game-resource[data-locked="true"] {
-    border-style: dashed;
-  }
   .game-crafting-browser {
     display: grid;
     gap: 14px;
@@ -2442,10 +2415,6 @@
   }
   .game-inventory-grid {
     gap: 8px;
-  }
-  .game-resource {
-    padding: 14px;
-    gap: 10px;
   }
   .game-crafting-toolbar {
     align-items: stretch;

@@ -47,7 +47,8 @@ export const searchQueryKeys = {
 } as const;
 
 export const itemQueryKeys = {
-  details: (itemId: number) => ["item-details", itemId] as const,
+  details: (itemId: number, enchantLevel = 0) =>
+    ["item-details", itemId, enchantLevel] as const,
 } as const;
 
 export const recipeQueryKeys = {

@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Clock3 } from "lucide-react";
 import type { ItemRarity } from "~/generated/prisma/enums";
 import { ItemArtwork } from "~/components/game/items/ItemArtwork";
 import { enchantedItemName } from "~/game/enchanting";
@@ -216,5 +216,49 @@ export function MarketTablePagination({
         </Button>
       </div>
     </div>
+  );
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Time left on one of the player's own listings: "4d 6h", amber in the last
+ * day, "Expired" once buyers can no longer see it. Full date on hover.
+ */
+export function ListingExpiry({
+  expiresAt,
+  className,
+}: {
+  expiresAt: string | Date | null | undefined;
+  className?: string;
+}) {
+  if (!expiresAt) return null;
+  const end = new Date(expiresAt);
+  const left = end.getTime() - Date.now();
+  const hours = Math.floor(left / HOUR_MS);
+  const label =
+    left <= 0
+      ? "Expired"
+      : hours >= 24
+        ? `${Math.floor(hours / 24)}d ${hours % 24}h left`
+        : hours >= 1
+          ? `${hours}h left`
+          : `${Math.max(1, Math.ceil(left / 60_000))}m left`;
+  return (
+    <span
+      title={`${left <= 0 ? "Expired" : "Expires"} ${end.toLocaleString()}`}
+      className={cn(
+        "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium tabular-nums",
+        left <= 0
+          ? "bg-danger/15 text-danger"
+          : hours < 24
+            ? "bg-warning/15 text-warning"
+            : "bg-secondary/60 text-muted-foreground",
+        className,
+      )}
+    >
+      <Clock3 className="h-3 w-3" aria-hidden />
+      {label}
+    </span>
   );
 }

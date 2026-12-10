@@ -282,7 +282,7 @@ async function assertRoom(tx: Tx, userId: string, message: string) {
 async function askOrAccept(
   tx: Tx,
   userId: string,
-  them: { id: string; name: string },
+  them: { id: string; name: string; allowFriendRequests: boolean },
 ): Promise<{ relation: FriendRelation; accepted: boolean }> {
   const pairKey = friendPairKey(userId, them.id);
   const friendship = await tx.friendship.findUnique({
@@ -329,6 +329,9 @@ async function askOrAccept(
     }
   }
 
+  if (!them.allowFriendRequests) {
+    throw new FriendError(`${them.name} isn't taking friend requests.`, 403);
+  }
   await assertRoom(
     tx,
     userId,
@@ -384,7 +387,7 @@ export async function addFriend(
   }
   const players = await prisma.user.findMany({
     where: { id: { in: [userId, playerId] } },
-    select: { id: true, name: true },
+    select: { id: true, name: true, allowFriendRequests: true },
   });
   const me = players.find((player) => player.id === userId);
   const them = players.find((player) => player.id === playerId);
@@ -393,7 +396,11 @@ export async function addFriend(
   for (let attempt = 0; ; attempt++) {
     try {
       const outcome = await prisma.$transaction((tx) =>
-        askOrAccept(tx, userId, { id: them.id, name: playerName(them.name) }),
+        askOrAccept(tx, userId, {
+          id: them.id,
+          name: playerName(them.name),
+          allowFriendRequests: them.allowFriendRequests,
+        }),
       );
       if (outcome.accepted) {
         const name = playerName(me.name);

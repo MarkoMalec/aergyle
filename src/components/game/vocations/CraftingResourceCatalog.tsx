@@ -181,114 +181,122 @@ export default function CraftingResourceCatalog(props: {
 
       {filteredResources.length > 0 ? (
         <div className="game-crafting-grid">
-          {filteredResources.map((resource) => {
-            const isActive = activeResourceId === resource.id;
-            const isLockedByLevel =
-              !progressLoading &&
-              userLevel !== null &&
-              userLevel < resource.requiredSkillLevel;
-            const requirements = [...resource.requirements].sort(
-              (a, b) =>
-                Number(b.item.itemType === ItemType.BLUEPRINT) -
-                Number(a.item.itemType === ItemType.BLUEPRINT),
-            );
-
-            return (
-              <div
-                key={resource.id}
-                className="game-craft-card game-stretched-row"
-                data-active={isActive}
-                data-locked={isLockedByLevel}
-              >
-                <span className="game-craft-card-main">
-                  <ItemInfoPopover
-                    itemId={resource.item.id}
-                    rarity={resource.rarity}
-                    name={resource.name}
-                  >
-                    <span className="game-craft-art">
-                      <Image
-                        src={resource.item.sprite}
-                        alt=""
-                        width={80}
-                        height={80}
-                      />
-                    </span>
-                  </ItemInfoPopover>
-                  <span className="min-w-0 flex-1">
-                    <button
-                      type="button"
-                      className="game-stretched-action block w-full truncate font-semibold text-foreground"
-                      disabled={isActive}
-                      aria-label={`${resource.name}, level ${resource.requiredSkillLevel}${isActive ? ", in progress" : isLockedByLevel ? ", level requirement not met" : ", view crafting requirements"}`}
-                      onClick={() => !isActive && onSelect(resource)}
-                    >
-                      {resource.name}
-                    </button>
-                    <span className="mt-2 flex flex-wrap gap-1">
-                      <Badge
-                        className={
-                          isLockedByLevel
-                            ? "text-xs text-warning"
-                            : "text-xs text-muted-foreground"
-                        }
-                      >
-                        Lv. {resource.requiredSkillLevel}
-                      </Badge>
-                      <Badge className="gap-1 text-xs text-muted-foreground">
-                        <Clock size={11} />{" "}
-                        {formatSeconds(resource.effectiveSeconds)}s
-                      </Badge>
-                      <Badge className="text-xs text-xp">
-                        {resource.xpPerUnit} XP
-                      </Badge>
-                    </span>
-                  </span>
-                  {isLockedByLevel ? (
-                    <Lock className="shrink-0 text-warning" size={16} />
-                  ) : (
-                    <ChevronRight className="shrink-0 text-primary" size={18} />
-                  )}
-                </span>
-
-                <span
-                  className="game-craft-requirements"
-                  aria-label="Required materials"
-                >
-                  {requirements.map((requirement) => {
-                    const isBlueprint =
-                      requirement.item.itemType === ItemType.BLUEPRINT;
-                    return (
-                      <ItemInfoPopover
-                        key={requirement.item.id}
-                        itemId={requirement.item.id}
-                        rarity={requirement.item.rarity}
-                        name={requirement.item.name}
-                      >
-                        <span
-                          className="game-craft-requirement"
-                          data-blueprint={isBlueprint}
-                          title={`${requirement.quantityPerUnit} × ${requirement.item.name}`}
-                        >
-                          <Image
-                            src={requirement.item.sprite}
-                            alt=""
-                            width={30}
-                            height={30}
-                          />
-                          <strong>{requirement.quantityPerUnit}</strong>
-                        </span>
-                      </ItemInfoPopover>
-                    );
-                  })}
-                </span>
-              </div>
-            );
-          })}
+          {filteredResources.map((resource) => (
+            <CraftingResourceCard
+              key={resource.id}
+              resource={resource}
+              isActive={activeResourceId === resource.id}
+              isLockedByLevel={
+                !progressLoading &&
+                userLevel !== null &&
+                userLevel < resource.requiredSkillLevel
+              }
+              onSelect={onSelect}
+            />
+          ))}
         </div>
       ) : (
         <div className="game-empty-state">No matching {rule.catalogNoun}.</div>
       )}
     </section>
+  );
+}
+
+export function CraftingResourceCard(props: {
+  resource: SkillVocationalResource;
+  isActive: boolean;
+  isLockedByLevel: boolean;
+  onSelect: (resource: SkillVocationalResource) => void;
+}) {
+  const { resource, isActive, isLockedByLevel, onSelect } = props;
+  const requirements = [...resource.requirements].sort(
+    (a, b) =>
+      Number(b.item.itemType === ItemType.BLUEPRINT) -
+      Number(a.item.itemType === ItemType.BLUEPRINT),
+  );
+
+  return (
+    <div
+      className="game-craft-card game-stretched-row"
+      data-active={isActive}
+      data-locked={isLockedByLevel}
+    >
+      <span className="game-craft-card-main">
+        <ItemInfoPopover
+          itemId={resource.item.id}
+          rarity={resource.rarity}
+          name={resource.name}
+        >
+          <span className="game-craft-art">
+            <Image src={resource.item.sprite} alt="" width={80} height={80} />
+          </span>
+        </ItemInfoPopover>
+        <span className="min-w-0 flex-1">
+          <button
+            type="button"
+            className="game-stretched-action block w-full truncate font-semibold text-foreground"
+            disabled={isActive}
+            aria-label={`${resource.name}, level ${resource.requiredSkillLevel}${isActive ? ", in progress" : isLockedByLevel ? ", level requirement not met" : ", view action"}`}
+            onClick={() => !isActive && onSelect(resource)}
+          >
+            {resource.name}
+          </button>
+          <span className="mt-2 flex flex-wrap gap-1">
+            <Badge
+              className={
+                isLockedByLevel
+                  ? "text-xs text-warning"
+                  : "text-xs text-muted-foreground"
+              }
+            >
+              Lv. {resource.requiredSkillLevel}
+            </Badge>
+            <Badge className="gap-1 text-xs text-muted-foreground">
+              <Clock size={11} /> {formatSeconds(resource.effectiveSeconds)}s
+            </Badge>
+            <Badge className="text-xs text-xp">{resource.xpPerUnit} XP</Badge>
+          </span>
+        </span>
+        {isActive ? (
+          <span className="shrink-0 text-xs text-xp">In progress</span>
+        ) : isLockedByLevel ? (
+          <Lock className="shrink-0 text-warning" size={16} />
+        ) : (
+          <ChevronRight className="shrink-0 text-primary" size={18} />
+        )}
+      </span>
+
+      {requirements.length > 0 ? (
+        <span
+          className="game-craft-requirements"
+          aria-label="Required materials"
+        >
+          {requirements.map((requirement) => (
+            <ItemInfoPopover
+              key={requirement.item.id}
+              itemId={requirement.item.id}
+              rarity={requirement.item.rarity}
+              name={requirement.item.name}
+            >
+              <span
+                className="game-craft-requirement"
+                data-blueprint={
+                  requirement.item.itemType === ItemType.BLUEPRINT
+                }
+                title={`${requirement.quantityPerUnit} × ${requirement.item.name}`}
+              >
+                <Image
+                  src={requirement.item.sprite}
+                  alt=""
+                  width={30}
+                  height={30}
+                />
+                <strong>{requirement.quantityPerUnit}</strong>
+              </span>
+            </ItemInfoPopover>
+          ))}
+        </span>
+      ) : null}
+    </div>
   );
 }

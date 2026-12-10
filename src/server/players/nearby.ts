@@ -49,6 +49,7 @@ export async function listNearbyPlayers(
   const where: Prisma.UserWhereInput = {
     id: { not: userId },
     bannedAt: null,
+    showInNearby: true,
     currentLocationId: me.currentLocationId,
     ...(own ? { OR: [vocation, own] } : vocation),
   };

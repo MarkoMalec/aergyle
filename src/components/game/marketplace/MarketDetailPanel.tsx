@@ -3,17 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowDownToLine, BarChart3, ShoppingCart } from "lucide-react";
+import {
+  ArrowDownToLine,
+  BarChart3,
+  ChevronLeft,
+  ShoppingCart,
+} from "lucide-react";
 import toast from "react-hot-toast";
 import { ItemArtwork } from "~/components/game/items/ItemArtwork";
 import { CoinsIcon } from "~/components/game/ui/coins-icon";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Skeleton } from "~/components/ui/skeleton";
-import {
-  enchantLabel,
-  enchantedItemName,
-} from "~/game/enchanting";
+import { enchantLabel, enchantedItemName } from "~/game/enchanting";
 import { useRarityColors } from "~/hooks/use-rarity-colors";
 import {
   inventoryQueryKeys,
@@ -31,6 +33,7 @@ import { rarityStyle } from "~/utils/rarity-colors";
 import { RarityBadge } from "~/utils/ui/rarity-badge";
 import { fetchMarketStats } from "~/lib/marketplace";
 import { BuyConfirmDialog, QuantityField } from "./BuyConfirmDialog";
+import { ListingExpiry } from "./MarketTable";
 
 type ActionMode = "BUY_NOW" | "BUY_ORDER";
 type ViewMode = "SIMPLE" | "TRADER";
@@ -441,19 +444,27 @@ export function MarketDetailPanel({
           </div>
         ) : actionMode === "BUY_NOW" ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wide">
-                Exact offers
-              </h3>
-              <span className="text-xs text-muted-foreground">
-                {enchantLevels.length > 1 && (
-                  <button
-                    onClick={() => setPickedLevel(null)}
-                    className="mr-2 underline-offset-2 hover:underline"
-                  >
+            <div className="flex items-center justify-between gap-2">
+              {enchantLevels.length > 1 ? (
+                <button
+                  onClick={() => setPickedLevel(null)}
+                  className="-ml-1 inline-flex min-w-0 items-center gap-1 rounded-md py-1 pl-1 pr-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+                >
+                  <ChevronLeft className="h-4 w-4 shrink-0" />
+                  <span className="truncate">
                     All levels
-                  </button>
-                )}
+                    <span className="mx-1.5 text-muted-foreground/50">/</span>
+                    <span className="text-foreground">
+                      {enchantLabel(enchantLevel ?? 0) || "Not enchanted"}
+                    </span>
+                  </span>
+                </button>
+              ) : (
+                <h3 className="text-xs font-semibold uppercase tracking-wide">
+                  Exact offers
+                </h3>
+              )}
+              <span className="shrink-0 text-xs text-muted-foreground">
                 {listings.length} listing{listings.length === 1 ? "" : "s"}
               </span>
             </div>
@@ -489,11 +500,14 @@ export function MarketDetailPanel({
                         </span>
                       </div>
                       <div className="mt-1 flex items-center justify-between text-[11px] text-muted-foreground">
-                        <span>
-                          {own
-                            ? "Your listing"
-                            : `Seller: ${listing.user.name ?? "Wayfarer"}`}
-                        </span>
+                        {own ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            Your listing
+                            <ListingExpiry expiresAt={listing.expiresAt} />
+                          </span>
+                        ) : (
+                          <span>Seller: {listing.user.name ?? "Wayfarer"}</span>
+                        )}
                         {listing.stats.length > 0 && (
                           <span>{listing.stats.length} effective stats</span>
                         )}

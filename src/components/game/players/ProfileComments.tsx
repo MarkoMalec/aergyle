@@ -348,9 +348,11 @@ function Comment({
 function Thread({
   profileId,
   comment,
+  canReply,
 }: {
   profileId: string;
   comment: ProfileCommentView;
+  canReply: boolean;
 }) {
   const [replying, setReplying] = useState(false);
 
@@ -359,7 +361,7 @@ function Thread({
       <Comment
         profileId={profileId}
         comment={comment}
-        canReply
+        canReply={canReply}
         onReply={() => setReplying(true)}
       />
       {comment.replies.length > 0 || replying ? (
@@ -370,7 +372,7 @@ function Thread({
               profileId={profileId}
               comment={reply}
               reply
-              canReply
+              canReply={canReply}
               onReply={() => setReplying(true)}
             />
           ))}
@@ -395,11 +397,14 @@ export function ProfileComments({
   profileId,
   profileName,
   isOwner,
+  closed,
   initialPage,
 }: {
   profileId: string;
   profileName: string;
   isOwner: boolean;
+  /** The owner turned comments off; only they can still write. */
+  closed: boolean;
   initialPage: ProfileCommentPage;
 }) {
   const query = useInfiniteQuery({
@@ -443,14 +448,20 @@ export function ProfileComments({
         ) : null}
       </div>
 
-      <div className="mb-5">
-        <Composer
-          profileId={profileId}
-          placeholder={
-            isOwner ? "Write on your profile" : `Write to ${profileName}`
-          }
-        />
-      </div>
+      {closed ? (
+        <p className="mb-5 text-[13px] text-muted-foreground">
+          {profileName} has closed comments.
+        </p>
+      ) : (
+        <div className="mb-5">
+          <Composer
+            profileId={profileId}
+            placeholder={
+              isOwner ? "Write on your profile" : `Write to ${profileName}`
+            }
+          />
+        </div>
+      )}
 
       {comments.length === 0 ? (
         <p className="py-6 text-center text-[13px] text-muted-foreground">
@@ -459,7 +470,12 @@ export function ProfileComments({
       ) : (
         <ul className="grid gap-2">
           {comments.map((comment) => (
-            <Thread key={comment.id} profileId={profileId} comment={comment} />
+            <Thread
+              key={comment.id}
+              profileId={profileId}
+              comment={comment}
+              canReply={!closed}
+            />
           ))}
         </ul>
       )}

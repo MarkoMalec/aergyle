@@ -21,11 +21,15 @@ import {
 // Item templates only change through the admin panel, so a loaded card stays good.
 const ITEM_DETAILS_STALE_MS = 10 * 60_000;
 
-function itemDetailsQuery(itemId: number) {
+function itemDetailsQuery(itemId: number, enchantLevel = 0) {
   return queryOptions({
-    queryKey: itemQueryKeys.details(itemId),
+    queryKey: itemQueryKeys.details(itemId, enchantLevel),
     queryFn: async (): Promise<ItemDetailsData> => {
-      const response = await fetch(`/api/items/${itemId}`);
+      const response = await fetch(
+        enchantLevel > 0
+          ? `/api/items/${itemId}?enchantLevel=${enchantLevel}`
+          : `/api/items/${itemId}`,
+      );
       if (!response.ok) throw new Error("Could not load item details");
       return (await response.json()) as ItemDetailsData;
     },
@@ -38,8 +42,11 @@ function itemDetailsQuery(itemId: number) {
  * few places that build their own trigger, such as a draggable inventory
  * slot, and want the same card behind it.
  */
-export function LoadedItemDetails(props: { itemId: number }) {
-  const query = useQuery(itemDetailsQuery(props.itemId));
+export function LoadedItemDetails(props: {
+  itemId: number;
+  enchantLevel?: number;
+}) {
+  const query = useQuery(itemDetailsQuery(props.itemId, props.enchantLevel));
 
   if (query.data) {
     return (
@@ -78,6 +85,7 @@ export function LoadedItemDetails(props: { itemId: number }) {
  */
 export function ItemInfoPopover({
   itemId,
+  enchantLevel,
   rarity,
   name,
   tooltip,
@@ -86,6 +94,8 @@ export function ItemInfoPopover({
 }: {
   /** Item template id. */
   itemId: number;
+  /** Shows the card at this enchant level (stats and name); 0 or left out = not enchanted. */
+  enchantLevel?: number;
   rarity: ItemRarity;
   name: string;
   /** Hover hint kept alongside the popup (needs a TooltipProvider above). */
@@ -95,7 +105,7 @@ export function ItemInfoPopover({
 }) {
   const queryClient = useQueryClient();
   const prefetch = () =>
-    void queryClient.prefetchQuery(itemDetailsQuery(itemId));
+    void queryClient.prefetchQuery(itemDetailsQuery(itemId, enchantLevel));
 
   const trigger = (
     <PopoverTrigger asChild>
@@ -122,7 +132,7 @@ export function ItemInfoPopover({
         trigger
       )}
       <ItemDetailsPopoverContent name={name} rarity={rarity}>
-        <LoadedItemDetails itemId={itemId} />
+        <LoadedItemDetails itemId={itemId} enchantLevel={enchantLevel} />
       </ItemDetailsPopoverContent>
     </Popover>
   );
