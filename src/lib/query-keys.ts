@@ -99,6 +99,8 @@ export const friendQueryKeys = {
   // Friends plus open requests, for the Friends window.
   list: () => ["friends", "list"] as const,
   search: (term: string) => ["friends", "search", term] as const,
+  // Players here running a skill, friends first (skill pages).
+  nearby: (skill: string) => ["friends", "nearby", skill] as const,
 } as const;
 
 export const enchantQueryKeys = {

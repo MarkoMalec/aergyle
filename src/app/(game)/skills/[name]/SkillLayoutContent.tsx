@@ -113,7 +113,7 @@ const SkillLayoutContent = ({
         <div className="min-w-0 space-y-6 max-[1100px]:-order-1">
           <section>
             <h2 className="game-section-label">Nearby</h2>
-            <NearbyPlayers />
+            <NearbyPlayers skillName={decodedSkillName} />
           </section>
 
           <section>

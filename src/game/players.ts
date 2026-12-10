@@ -71,3 +71,9 @@ export function accountAge(createdAt: string | Date, now = new Date()) {
   const days = Math.floor((now.getTime() - start.getTime()) / 86_400_000);
   return days >= 1 ? plural(days, "day") : "Today";
 }
+
+/** Nearby faces shown in a row on a skill page; the rest sit behind "+N". */
+export const NEARBY_FACES = 5;
+
+/** The "+N" count stops here. */
+export const NEARBY_OVERFLOW_CAP = 99;

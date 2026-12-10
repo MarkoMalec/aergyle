@@ -34,3 +34,4 @@ export {
   type PlayerProfile,
   type PlayerSheetData,
 } from "./profile";
+export { listNearbyPlayers, type NearbyPlayer } from "./nearby";
