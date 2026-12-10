@@ -4,6 +4,7 @@ import type {
   VocationalActionType,
 } from "../../src/generated/prisma/enums";
 import { ATLAS_LOCATION_MARKERS } from "../../src/game/world/atlasLocations";
+import { BAIT_ITEMS, baitSpritePath } from "./baits";
 import type { AtlasLocationName } from "../../src/game/world/atlasLocations";
 
 export interface VocationRequirementDefinition {
@@ -13,6 +14,7 @@ export interface VocationRequirementDefinition {
 
 export interface VocationResourceDefinition {
   slug: string;
+  spriteVersion?: number;
   name: string;
   description: string;
   actionType: VocationalActionType;
@@ -51,6 +53,15 @@ export const VOCATION_DEPENDENCY_ITEMS = [
     price: 5,
     sprite: "/assets/items/consumables/bait/basic-worm.png",
   },
+  ...BAIT_ITEMS.slice(0, 8).map((bait) => ({
+    name: bait.name,
+    description: bait.description,
+    itemType: bait.itemType,
+    rarity: bait.rarity,
+    price: bait.price,
+    requiredLevel: bait.requiredLevel,
+    sprite: baitSpritePath(bait),
+  })),
   {
     name: "Coal",
     description:
@@ -500,6 +511,136 @@ export const VOCATION_EXPANSION = [
     requirements: [{ itemName: "Worm", quantityPerUnit: 4 }],
   },
 
+  {
+    slug: "golden-river-roach",
+    spriteVersion: 2,
+    name: "Golden River Roach",
+    description:
+      "A bright bronze river fish with red fins and a fondness for worms.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "COMMON",
+    price: 10,
+    requiredSkillLevel: 5,
+    defaultSeconds: 15,
+    yieldPerUnit: 1,
+    xpPerUnit: 5,
+    locations: ["Citadel"],
+    requirements: [{ itemName: "Dewslick Worm", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "reedscale-tench",
+    spriteVersion: 2,
+    name: "Reedscale Tench",
+    description: "An olive-green tench that browses among sheltered reeds.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "UNCOMMON",
+    price: 18,
+    requiredSkillLevel: 20,
+    defaultSeconds: 21,
+    yieldPerUnit: 1,
+    xpPerUnit: 8,
+    locations: ["Citadel"],
+    requirements: [{ itemName: "Reedhopper Nymph", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "coralfin-bream",
+    spriteVersion: 2,
+    name: "Coralfin Bream",
+    description: "A silvery bream with coral-pink fins and a taste for shrimp.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "UNCOMMON",
+    price: 22,
+    requiredSkillLevel: 30,
+    defaultSeconds: 23,
+    yieldPerUnit: 1,
+    xpPerUnit: 9,
+    locations: ["Citadel"],
+    requirements: [{ itemName: "Brine Shrimp Cluster", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "amberback-grayling",
+    spriteVersion: 2,
+    name: "Amberback Grayling",
+    description: "A swift river fish with a tall, amber-colored dorsal fin.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "UNCOMMON",
+    price: 26,
+    requiredSkillLevel: 35,
+    defaultSeconds: 25,
+    yieldPerUnit: 1,
+    xpPerUnit: 10,
+    locations: ["Citadel"],
+    requirements: [{ itemName: "Honeyed Caddis", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "mirefang-gar",
+    spriteVersion: 2,
+    name: "Mirefang Gar",
+    description: "A long-snouted marsh hunter with mottled green scales.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "RARE",
+    price: 34,
+    requiredSkillLevel: 45,
+    defaultSeconds: 31,
+    yieldPerUnit: 1,
+    xpPerUnit: 14,
+    locations: ["Goblins Camp"],
+    requirements: [{ itemName: "Bogblood Leech", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "glacier-whitefish",
+    spriteVersion: 2,
+    name: "Glacier Whitefish",
+    description: "A silver-blue fish adapted to the coldest mountain waters.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "RARE",
+    price: 55,
+    requiredSkillLevel: 60,
+    defaultSeconds: 40,
+    yieldPerUnit: 1,
+    xpPerUnit: 19,
+    locations: ["Frostcrown Peaks"],
+    requirements: [{ itemName: "Frostcap Grub", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "moonveil-salmon",
+    spriteVersion: 2,
+    name: "Moonveil Salmon",
+    description: "A violet-silver salmon with a scattering of pearly spots.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "RARE",
+    price: 105,
+    requiredSkillLevel: 85,
+    defaultSeconds: 53,
+    yieldPerUnit: 1,
+    xpPerUnit: 27,
+    locations: ["Ruins of Caldrath"],
+    requirements: [{ itemName: "Moonmidge Pupa", quantityPerUnit: 1 }],
+  },
+  {
+    slug: "emberbelly-catfish",
+    spriteVersion: 2,
+    name: "Emberbelly Catfish",
+    description: "A dark, whiskered catfish with a warm orange belly.",
+    actionType: "FISHING",
+    itemType: "FISH",
+    rarity: "EXQUISITE",
+    price: 200,
+    requiredSkillLevel: 155,
+    defaultSeconds: 74,
+    yieldPerUnit: 1,
+    xpPerUnit: 43,
+    locations: ["Mount Doom"],
+    requirements: [{ itemName: "Ember Cricket", quantityPerUnit: 1 }],
+  },
+
   // Blacksmithing
   {
     slug: "copper-ingot",
@@ -688,7 +829,7 @@ export function vocationSpritePath(definition: VocationResourceDefinition) {
         : definition.itemType === "FISH"
           ? "fish"
           : "ingots";
-  return `/assets/items/resources/${folder}/${definition.slug}-atlas-v1.png`;
+  return `/assets/items/resources/${folder}/${definition.slug}-atlas-v${definition.spriteVersion ?? 1}.png`;
 }
 
 export function vocationItemCreateData(definition: VocationResourceDefinition) {

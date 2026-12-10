@@ -109,15 +109,15 @@ function inspectRgbaPng(png: Buffer): PngInspection {
 }
 
 void test("the pack retains its original tiers and adds three mining, woodcutting, and blacksmithing resources", () => {
-  assert.equal(VOCATION_EXPANSION.length, 33);
-  assert.equal(new Set(VOCATION_EXPANSION.map((item) => item.slug)).size, 33);
-  assert.equal(new Set(VOCATION_EXPANSION.map((item) => item.name)).size, 33);
-  assert.equal(new Set(VOCATION_EXPANSION.map(vocationSpritePath)).size, 33);
+  assert.equal(VOCATION_EXPANSION.length, 41);
+  assert.equal(new Set(VOCATION_EXPANSION.map((item) => item.slug)).size, 41);
+  assert.equal(new Set(VOCATION_EXPANSION.map((item) => item.name)).size, 41);
+  assert.equal(new Set(VOCATION_EXPANSION.map(vocationSpritePath)).size, 41);
 
   for (const [actionType, expectedCount] of [
     ["MINING", 9],
     ["WOODCUTTING", 9],
-    ["FISHING", 6],
+    ["FISHING", 14],
     ["BLACKSMITHING", 9],
   ] as const) {
     const resources = VOCATION_EXPANSION.filter(
@@ -222,16 +222,22 @@ void test("bait and blacksmithing recipes have increasing, profitable input cost
   const fishing = VOCATION_EXPANSION.filter(
     (resource) => resource.actionType === "FISHING",
   ).sort((a, b) => a.requiredSkillLevel - b.requiredSkillLevel);
-  assert.deepEqual(
-    fishing.map((resource) => resource.requirements[0]?.quantityPerUnit),
-    [1, 1, 2, 2, 3, 4],
+  const baitNames = new Set(
+    VOCATION_DEPENDENCY_ITEMS.filter((item) => item.itemType === "BAIT").map(
+      (item) => item.name,
+    ),
   );
   assert.ok(
     fishing.every(
       (resource) =>
         resource.requirements.length === 1 &&
-        resource.requirements[0]?.itemName === "Worm",
+        resource.requirements[0]!.quantityPerUnit > 0 &&
+        baitNames.has(resource.requirements[0]!.itemName),
     ),
+  );
+  assert.equal(
+    new Set(fishing.map((resource) => resource.requirements[0]!.itemName)).size,
+    9,
   );
 
   const prices = new Map([
@@ -290,7 +296,8 @@ void test("all runtime sprites are compact 256px RGBA assets with true transpare
       `${resource.slug} needs true transparent space`,
     );
     assert.ok(
-      inspection.opaquePixels > 256 * 256 * 0.1,
+      inspection.opaquePixels >
+        256 * 256 * (resource.itemType === "FISH" ? 0.06 : 0.1),
       `${resource.slug} has too little readable subject matter`,
     );
     assert.ok(

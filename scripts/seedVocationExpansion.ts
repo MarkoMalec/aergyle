@@ -106,7 +106,8 @@ async function main(selectedMode: Mode) {
               equipTo: null,
               stackable: true,
               maxStackSize: 9999,
-              requiredLevel: 1,
+              requiredLevel:
+                "requiredLevel" in dependency ? dependency.requiredLevel : 1,
             },
           });
           itemsByName.set(created.name, created);

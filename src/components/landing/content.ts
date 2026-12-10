@@ -88,7 +88,7 @@ export const CRAFT_CHAINS: readonly CraftChain[] = [
   },
   {
     steps: [
-      { name: "Perch", sprite: `${ITEMS}/resources/fish/perch-fish.png` },
+      { name: "Perch", sprite: `${ITEMS}/resources/fish/perch-fish-v2.png` },
       { name: "Pan-fried Perch", sprite: `${ITEMS}/consumables/food/pan-fried-perch-cooking-v2.png` },
     ],
     links: [{ verb: "Cook", skill: "cooking", skillName: "Cooking" }],
