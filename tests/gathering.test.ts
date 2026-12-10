@@ -15,6 +15,11 @@ import {
   calculateGatheringRewards,
 } from "../src/server/gathering/rewards";
 import { runGatheringSimulation } from "../src/server/gathering/simulator";
+import {
+  calculateExpeditionEffectiveFindChance,
+  calculateExpeditionRewardModifiers,
+  DEFAULT_REWARD_SCALING,
+} from "../src/server/expeditions/rewards";
 
 void test("Gathering adds sixteen fruit ingredients and ten regionally placed herbs", () => {
   const allGatheringItems: readonly GatheringItemDefinition[] = GATHERING_ITEMS;
@@ -173,6 +178,7 @@ void test("skill, Luck, and Gathering Efficiency modify the same clear find form
     skillLevel: 1,
     luck: 0,
     gatheringEfficiency: 0,
+    scaling: DEFAULT_REWARD_SCALING,
     random: () => 0.3,
   });
   const improved = calculateGatheringRewards({
@@ -182,6 +188,7 @@ void test("skill, Luck, and Gathering Efficiency modify the same clear find form
     skillLevel: 51,
     luck: 50,
     gatheringEfficiency: 60,
+    scaling: DEFAULT_REWARD_SCALING,
     random: () => 0.3,
   });
   assert.equal(baseline.length, 1, "empty hauls receive one weighted fallback");
@@ -200,6 +207,7 @@ void test("duration and stat quantity modifiers scale a successful haul", () => 
     skillLevel: 1,
     luck: 0,
     gatheringEfficiency: 0,
+    scaling: DEFAULT_REWARD_SCALING,
     random: () => 0,
   });
   const long = calculateGatheringRewards({
@@ -209,6 +217,7 @@ void test("duration and stat quantity modifiers scale a successful haul", () => 
     skillLevel: 30,
     luck: 20,
     gatheringEfficiency: 20,
+    scaling: DEFAULT_REWARD_SCALING,
     random: () => 0,
   });
   assert.equal(short[0]?.quantity, 1);
@@ -220,6 +229,7 @@ void test("admin simulator uses the live modifiers and reports normalized yield"
     skillLevel: 51,
     luck: 50,
     gatheringEfficiency: 60,
+    scaling: DEFAULT_REWARD_SCALING,
     quantityMultiplier: 1.6,
   });
   assert.equal(modifiers.findModifierPercent, 105);
@@ -234,6 +244,7 @@ void test("admin simulator uses the live modifiers and reports normalized yield"
     skillLevel: 1,
     luck: 0,
     gatheringEfficiency: 0,
+    scaling: DEFAULT_REWARD_SCALING,
     iterations: 10,
     random: () => 0,
   });
@@ -255,4 +266,26 @@ void test("all Gathering sprites are production-sized RGBA PNGs", () => {
     assert.equal(png.readUInt32BE(20), 256);
     assert.equal(png[25], 6, `${item.name} must retain RGBA transparency`);
   }
+});
+
+void test("admin reward scaling drives the bonus rates, caps and drop ceiling", () => {
+  const scaling = {
+    ...DEFAULT_REWARD_SCALING,
+    findPerLevel: 0.1,
+    quantityPerLevel: 0.05,
+    findMaxPercent: 15,
+    maxFindChancePercent: 40,
+  };
+  const at = (skillLevel: number) =>
+    calculateExpeditionRewardModifiers({
+      skillLevel,
+      luck: 0,
+      efficiency: 0,
+      quantityMultiplier: 1,
+      scaling,
+    });
+  assert.equal(at(101).findModifierPercent, 10);
+  assert.equal(at(101).quantityModifierPercent, 5);
+  assert.equal(at(1_000).findModifierPercent, 15, "find bonus stops at its cap");
+  assert.equal(calculateExpeditionEffectiveFindChance(0.5, at(101)), 0.4);
 });

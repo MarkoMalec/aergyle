@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 import {
   BarChart3,
@@ -18,7 +19,10 @@ import {
   runGatheringSimulation,
   type GatheringSimulationResult,
 } from "~/server/gathering/simulator";
-import { calculateExpeditionEffectiveFindChance } from "~/server/expeditions/rewards";
+import {
+  calculateExpeditionEffectiveFindChance,
+  type RewardScaling,
+} from "~/server/expeditions/rewards";
 import type {
   GatheringAdminDuration,
   GatheringAdminLocation,
@@ -108,6 +112,7 @@ export function GatheringSimulator(props: {
   resources: GatheringAdminResource[];
   durations: GatheringAdminDuration[];
   rarities: RarityOption[];
+  scaling: RewardScaling;
 }) {
   const initialLocation =
     props.locations.find((location) => location.gatheringEnabled) ??
@@ -150,6 +155,7 @@ export function GatheringSimulator(props: {
     luck,
     gatheringEfficiency,
     quantityMultiplier,
+    scaling: props.scaling,
   });
 
   const clearResult = () => {
@@ -226,8 +232,9 @@ export function GatheringSimulator(props: {
             rewardRolls: Math.floor(clamp(rewardRolls, 1, 100)),
             quantityMultiplier: clamp(quantityMultiplier, 0.1, 20),
             skillLevel: normalizedSkillLevel,
-            luck: clamp(luck, -100, 250),
-            gatheringEfficiency: clamp(gatheringEfficiency, 0, 250),
+            luck,
+            gatheringEfficiency,
+            scaling: props.scaling,
             iterations: Math.floor(clamp(iterations, 1, 100_000)),
           }),
         );
@@ -416,6 +423,12 @@ export function GatheringSimulator(props: {
                 Quantity{" "}
                 {formatSignedPercent(modifiers.quantityModifierPercent)}
               </span>
+              <Link
+                href="/admin/reward-scaling"
+                className="rounded-full px-2.5 py-1 text-white/50 hover:bg-white/[0.06] hover:text-white"
+              >
+                Tune in Reward scaling →
+              </Link>
             </div>
           </div>
 
@@ -585,7 +598,7 @@ export function GatheringSimulator(props: {
                           ? formatPercent(
                               calculateExpeditionEffectiveFindChance(
                                 resource.baseChance,
-                                modifiers.findModifierPercent,
+                                modifiers,
                               ),
                             )
                           : "—"}

@@ -60,6 +60,7 @@ const adminNavGroups: Array<{ label: string; items: NavItem[] }> = [
       { href: "/admin/skills", label: "Skills" },
       { href: "/admin/leveling", label: "Leveling" },
       { href: "/admin/character-stats", label: "Character stats" },
+      { href: "/admin/reward-scaling", label: "Reward scaling" },
       { href: "/admin/simulations", label: "Simulations" },
     ],
   },

@@ -21,6 +21,7 @@ import {
   type DungeonMonsterPoolEntry,
 } from "../src/server/dungeons/resolver";
 import { createExpeditionRandom } from "../src/server/expeditions/random";
+import { DEFAULT_REWARD_SCALING } from "../src/server/expeditions/rewards";
 
 const noDefense: CharacterDefenses = {
   armor: 0,
@@ -278,6 +279,7 @@ void test("dungeon runs mitigate with the snapshotted K in both directions", () 
       startingHealth: 1_000,
       packSize: 1,
       deathRules: { keepChance: 0, quantityPercent: 0 },
+      scaling: DEFAULT_REWARD_SCALING,
       rules,
       random: createExpeditionRandom("combat-rules"),
     }).report;

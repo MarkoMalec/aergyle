@@ -32,6 +32,7 @@ import {
 } from "~/server/dungeons/resolver";
 import { formatLength } from "~/components/game/actions/format";
 import type { CombatConfig } from "~/server/combat/rules";
+import type { RewardScaling } from "~/server/expeditions/rewards";
 
 export type AdminDungeon = {
   id: number;
@@ -262,6 +263,7 @@ export function DungeonCard(props: {
   character: TestCharacter;
   rules: DungeonDeathRules;
   combatConfig: CombatConfig;
+  scaling: RewardScaling;
   defaultOpen?: boolean;
 }) {
   const router = useRouter();
@@ -543,6 +545,7 @@ export function DungeonCard(props: {
                 monsters={props.monstersById}
                 character={props.character}
                 rules={props.rules}
+                scaling={props.scaling}
                 combatRules={dungeonCombatRules(
                   Math.max(
                     draft.requiredLevel,

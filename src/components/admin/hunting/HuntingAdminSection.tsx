@@ -4,6 +4,7 @@ import { HuntingAdminClient } from "~/components/admin/hunting/HuntingAdminClien
 import { prisma } from "~/lib/prisma";
 import { getStageOptions } from "~/server/admin/projects";
 import { getCombatConfig } from "~/server/combat/config";
+import { getRewardScaling } from "~/server/expeditions/config";
 
 /** Hunting editor for the whole game, or only one region's grounds when locationId is set. */
 export async function HuntingAdminSection({
@@ -22,6 +23,7 @@ export async function HuntingAdminSection({
     items,
     combatConfig,
     stages,
+    scaling,
   ] = await Promise.all([
     prisma.huntingConfig.findUnique({ where: { id: 1 } }),
     prisma.huntingDuration.findMany({
@@ -77,6 +79,7 @@ export async function HuntingAdminSection({
         }),
     getCombatConfig(),
     getStageOptions(),
+    getRewardScaling("HUNTING"),
   ]);
 
   const resolvedConfig = config ?? {
@@ -127,6 +130,7 @@ export async function HuntingAdminSection({
         locations={locations}
         items={items}
         combatConfig={combatConfig}
+        scaling={scaling}
         stages={stages}
         locationId={locationId}
         initialTab={tab}

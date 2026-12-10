@@ -46,6 +46,7 @@ import { awardXp } from "~/utils/leveling";
 import { awardTrackXp, getTrackXpProgress } from "~/utils/progression";
 import { recordSkillWork } from "~/server/skills/metrics";
 import { finiteNumber } from "~/server/expeditions/rewards";
+import { getRewardScaling } from "~/server/expeditions/config";
 import { getCombatConfig } from "~/server/combat/config";
 import {
   parseStrikeRules,
@@ -223,6 +224,7 @@ function parseReport(value: unknown): ClaimedHuntingReport | null {
         modifiersRow.quantityModifierPercent,
       ),
       quantityScale: Math.max(0, finiteNumber(modifiersRow.quantityScale, 1)),
+      maxFindChance: finiteNumber(modifiersRow.maxFindChance, 1),
     },
     potentialDamage:
       typeof row.potentialDamage === "number"
@@ -762,7 +764,7 @@ export async function startHuntingExpedition(params: {
 }
 
 export async function claimHuntingExpedition(userId: string) {
-  const [expedition, liveConfig] = await Promise.all([
+  const [expedition, liveConfig, scaling] = await Promise.all([
     prisma.userHuntingExpedition.findUnique({
       where: { userId },
       select: {
@@ -797,6 +799,7 @@ export async function claimHuntingExpedition(userId: string) {
       },
     }),
     getHuntingConfig(),
+    getRewardScaling("HUNTING"),
   ]);
   if (!expedition) throw new Error("No hunting expedition to claim");
   if (expedition.claimedAt)
@@ -835,6 +838,7 @@ export async function claimHuntingExpedition(userId: string) {
     skillLevel: expedition.skillLevelSnapshot,
     luck: expedition.luckSnapshot,
     huntingEfficiency: expedition.huntingEfficiencySnapshot,
+    scaling,
     defenses: {
       armor: expedition.armorSnapshot,
       magicResist: expedition.magicResistSnapshot,

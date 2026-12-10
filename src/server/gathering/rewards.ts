@@ -3,6 +3,7 @@ import {
   calculateExpeditionEffectiveFindChance,
   calculateExpeditionRewardModifiers,
   type ExpeditionRewardModifiers,
+  type RewardScaling,
 } from "~/server/expeditions/rewards";
 import { clamp } from "~/lib/utils";
 
@@ -33,6 +34,7 @@ export type GatheringRewardInput = {
   skillLevel: number;
   luck: number;
   gatheringEfficiency: number;
+  scaling: RewardScaling;
   random?: () => number;
 };
 
@@ -68,7 +70,11 @@ function weightedFallback(
 export function calculateGatheringRewardModifiers(
   input: Pick<
     GatheringRewardInput,
-    "skillLevel" | "luck" | "gatheringEfficiency" | "quantityMultiplier"
+    | "skillLevel"
+    | "luck"
+    | "gatheringEfficiency"
+    | "quantityMultiplier"
+    | "scaling"
   >,
 ): ExpeditionRewardModifiers {
   return calculateExpeditionRewardModifiers({
@@ -76,6 +82,7 @@ export function calculateGatheringRewardModifiers(
     luck: input.luck,
     efficiency: input.gatheringEfficiency,
     quantityMultiplier: input.quantityMultiplier,
+    scaling: input.scaling,
   });
 }
 
@@ -99,8 +106,7 @@ export function calculateGatheringRewards(
   if (pool.length === 0) return [];
 
   const random = input.random ?? Math.random;
-  const { findModifierPercent, quantityScale } =
-    calculateGatheringRewardModifiers(input);
+  const modifiers = calculateGatheringRewardModifiers(input);
   const rollCount = Math.max(1, Math.min(100, Math.floor(input.rewardRolls)));
 
   const quantities = new Map<number, number>();
@@ -108,7 +114,7 @@ export function calculateGatheringRewards(
     for (const entry of pool) {
       const effectiveChance = calculateExpeditionEffectiveFindChance(
         entry.baseChance,
-        findModifierPercent,
+        modifiers,
       );
       if (random() >= effectiveChance) continue;
 
@@ -119,7 +125,7 @@ export function calculateGatheringRewards(
       );
       const scaledQuantity = Math.max(
         1,
-        Math.round(baseQuantity * quantityScale),
+        Math.round(baseQuantity * modifiers.quantityScale),
       );
       quantities.set(
         entry.itemId,
@@ -134,7 +140,7 @@ export function calculateGatheringRewards(
       1,
       Math.round(
         rollInclusive(entry.minQuantity, entry.maxQuantity, random) *
-          quantityScale,
+          modifiers.quantityScale,
       ),
     );
     quantities.set(entry.itemId, quantity);

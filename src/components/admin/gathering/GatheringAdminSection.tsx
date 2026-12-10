@@ -2,6 +2,7 @@ import { ItemRarity, VocationalActionType } from "~/generated/prisma/enums";
 import { StatTiles } from "~/components/admin/fields";
 import { GatheringAdminClient } from "~/components/admin/gathering/GatheringAdminClient";
 import { prisma } from "~/lib/prisma";
+import { getRewardScaling } from "~/server/expeditions/config";
 
 /** Gathering editor for the whole game, or only one region's pool when locationId is set. */
 export async function GatheringAdminSection({
@@ -11,7 +12,7 @@ export async function GatheringAdminSection({
   locationId?: number;
   tab?: string;
 }) {
-  const [locations, resources, assignments, durations, rarityConfigs] =
+  const [locations, resources, assignments, durations, rarityConfigs, scaling] =
     await Promise.all([
       prisma.location.findMany({
         where: { id: locationId },
@@ -46,6 +47,7 @@ export async function GatheringAdminSection({
         orderBy: [{ sortOrder: "asc" }, { durationSeconds: "asc" }],
       }),
       prisma.rarityConfig.findMany({ orderBy: { sortOrder: "asc" } }),
+      getRewardScaling("GATHERING"),
     ]);
 
   const assignmentByKey = new Map(
@@ -130,6 +132,7 @@ export async function GatheringAdminSection({
           sortOrder: duration.sortOrder,
         }))}
         rarities={rarities}
+        scaling={scaling}
         locationId={locationId}
         initialTab={tab}
       />

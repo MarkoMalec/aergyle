@@ -11,6 +11,7 @@ import { prisma } from "~/lib/prisma";
 import { assertNoOtherActivity, closeInvalidRun } from "~/server/activity";
 import { lockUser } from "~/server/userLock";
 import { calculateExpeditionEffectiveFindChance } from "~/server/expeditions/rewards";
+import { getRewardScaling } from "~/server/expeditions/config";
 import {
   calculateGatheringRewardModifiers,
   calculateGatheringRewards,
@@ -252,6 +253,7 @@ export async function getGatheringPageData(userId: string) {
     modifiers,
     status,
     journal,
+    scaling,
   ] = await Promise.all([
     prisma.user.findUnique({
       where: { id: userId },
@@ -318,6 +320,7 @@ export async function getGatheringPageData(userId: string) {
     getGatheringModifierSnapshot(userId),
     getGatheringExpeditionStatus(userId),
     getGatheringJournal(userId),
+    getRewardScaling("GATHERING"),
   ]);
 
   if (!user) throw new Error("User not found");
@@ -331,8 +334,9 @@ export async function getGatheringPageData(userId: string) {
       luck: modifiers.luck,
       gatheringEfficiency: modifiers.gatheringEfficiency,
       quantityMultiplier,
+      scaling,
     });
-  const { findModifierPercent, quantityModifierPercent } = rewardModifiers(1);
+  const baseModifiers = rewardModifiers(1);
 
   return {
     skillProgress: {
@@ -341,8 +345,8 @@ export async function getGatheringPageData(userId: string) {
     },
     modifiers: {
       ...modifiers,
-      findBonusPercent: findModifierPercent,
-      quantityBonusPercent: quantityModifierPercent,
+      findBonusPercent: baseModifiers.findModifierPercent,
+      quantityBonusPercent: baseModifiers.quantityModifierPercent,
     },
     durations: durations.map(({ quantityMultiplier, ...duration }) => ({
       ...duration,
@@ -375,7 +379,7 @@ export async function getGatheringPageData(userId: string) {
                 // Chance per search with the character's current bonuses.
                 findChance: calculateExpeditionEffectiveFindChance(
                   Math.min(1, Math.max(0, row.gatheringBaseChance)),
-                  findModifierPercent,
+                  baseModifiers,
                 ),
                 averageQuantity:
                   (minQuantity +
@@ -589,6 +593,7 @@ export async function claimGatheringExpedition(userId: string) {
     );
   }
   const rewards = calculateGatheringRewards({
+    scaling: await getRewardScaling("GATHERING"),
     pool: rewardPool,
     rewardRolls: expedition.rewardRolls,
     quantityMultiplier: expedition.quantityMultiplier,

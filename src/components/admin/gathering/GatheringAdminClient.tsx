@@ -32,6 +32,7 @@ import {
 } from "~/components/admin/editor";
 import { adminRequest } from "~/components/admin/fields";
 import { cn } from "~/lib/utils";
+import type { RewardScaling } from "~/server/expeditions/rewards";
 import { GatheringSimulator } from "./GatheringSimulator";
 
 export type GatheringAdminResource = {
@@ -529,6 +530,7 @@ export function GatheringAdminClient(props: {
   resources: GatheringAdminResource[];
   durations: GatheringAdminDuration[];
   rarities: RarityOption[];
+  scaling: RewardScaling;
   /** Set on a region page: only that region's resource pool. */
   locationId?: number;
   initialTab?: string;
@@ -713,6 +715,7 @@ export function GatheringAdminClient(props: {
           resources={resources.rows}
           durations={durations.rows}
           rarities={props.rarities}
+          scaling={props.scaling}
         />
       ) : null}
 

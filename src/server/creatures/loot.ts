@@ -138,7 +138,7 @@ export function rollCreatureDrops(
     if (!isObtainableDrop(drop)) continue;
     const chance = calculateExpeditionEffectiveFindChance(
       drop.baseChance,
-      modifiers.findModifierPercent,
+      modifiers,
     );
     if (random() >= chance) continue;
     tally.add(drop, rollDropQuantity(drop, modifiers.quantityScale, random));

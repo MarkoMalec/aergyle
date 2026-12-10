@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Activity, X } from "lucide-react";
 import { toCreatureAttackProfile } from "~/server/creatures/attackProfile";
+import type { RewardScaling } from "~/server/expeditions/rewards";
 import { runHuntingSimulation } from "~/server/hunting/simulator";
 import { strikeRulesFor, type CombatConfig } from "~/server/combat/rules";
 import {
@@ -481,6 +482,7 @@ function HuntingSimulator(props: {
   grounds: Ground[];
   locations: LocationOption[];
   combatConfig: CombatConfig;
+  scaling: RewardScaling;
 }) {
   const [groundId, setGroundId] = useSelection(
     props.grounds.map((row) => row.id),
@@ -554,6 +556,7 @@ function HuntingSimulator(props: {
         skillLevel: player.skillLevel,
         luck: player.luck,
         huntingEfficiency: player.efficiency,
+        scaling: props.scaling,
         // Armor against the ground's location level, as on a real departure.
         rules: strikeRulesFor(
           props.locations.find((row) => row.id === ground.locationId)
@@ -676,6 +679,7 @@ export function HuntingAdminClient(props: {
   locations: LocationOption[];
   items: AdminItemOption[];
   combatConfig: CombatConfig;
+  scaling: RewardScaling;
   stages: SearchOption[];
   /** Set on a region page: only that region's grounds, no global settings. */
   locationId?: number;
@@ -902,6 +906,7 @@ export function HuntingAdminClient(props: {
           grounds={grounds.rows}
           locations={props.locations}
           combatConfig={props.combatConfig}
+          scaling={props.scaling}
         />
       ) : null}
 

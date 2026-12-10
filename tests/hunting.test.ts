@@ -23,6 +23,7 @@ import {
   resolveRegeneratedHealth,
 } from "../src/server/combat/healthMath";
 import { createExpeditionRandom } from "../src/server/expeditions/random";
+import { DEFAULT_REWARD_SCALING } from "../src/server/expeditions/rewards";
 
 const basicPool = [
   {
@@ -83,6 +84,7 @@ function input(
     skillLevel: 1,
     luck: 0,
     huntingEfficiency: 0,
+    scaling: DEFAULT_REWARD_SCALING,
     defenses: {
       armor: 0,
       magicResist: 0,

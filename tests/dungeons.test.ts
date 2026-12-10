@@ -21,6 +21,7 @@ import {
 } from "../src/server/dungeons/resolver";
 import { estimateRecommendedHealth } from "../src/server/dungeons/simulator";
 import { createExpeditionRandom } from "../src/server/expeditions/random";
+import { DEFAULT_REWARD_SCALING } from "../src/server/expeditions/rewards";
 
 const combat: DungeonCombatSnapshot = {
   maxHealth: 100,
@@ -101,6 +102,7 @@ function input(
     startingHealth: 100,
     packSize: 1,
     deathRules: { keepChance: 0.35, quantityPercent: 25 },
+    scaling: DEFAULT_REWARD_SCALING,
     random: () => 0,
     ...overrides,
   };

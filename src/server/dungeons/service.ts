@@ -48,6 +48,7 @@ import {
 } from "./resolver";
 import { estimateRecommendedHealth } from "./simulator";
 import { finiteNumber } from "~/server/expeditions/rewards";
+import { getRewardScaling } from "~/server/expeditions/config";
 
 const MAX_RUN_SECONDS = 7 * 24 * 60 * 60;
 // Claimed runs kept in each character's dungeon journal.
@@ -647,6 +648,7 @@ export async function claimDungeonRun(userId: string) {
   const resolution = resolveDungeonRun({
     pool,
     combat,
+    scaling: await getRewardScaling("DUNGEON"),
     startingHealth: run.startingHealth,
     packSize: run.packSize,
     deathRules,

@@ -635,6 +635,23 @@ model MarketConfig {
   updatedAt   DateTime @updatedAt
 }
 
+// Find and quantity bonus formula for one activity (GATHERING, HUNTING, DUNGEON),
+// tuned on /admin/reward-scaling. Without a row the code defaults apply.
+model ExpeditionRewardConfig {
+  activity              String   @id @db.VarChar(16)
+  findPerLevel          Float
+  findPerLuck           Float
+  findPerEfficiency     Float
+  findMinPercent        Float
+  findMaxPercent        Float
+  quantityPerLevel      Float
+  quantityPerLuck       Float
+  quantityPerEfficiency Float
+  quantityMaxPercent    Float
+  maxFindChancePercent  Float
+  updatedAt             DateTime @updatedAt
+}
+
 // Immutable executions are the source of truth for price history and player history.
 model MarketTransaction {
   id           Int                     @id @default(autoincrement())

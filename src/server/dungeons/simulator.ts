@@ -1,5 +1,9 @@
 import { createExpeditionRandom } from "~/server/expeditions/random";
 import {
+  DEFAULT_REWARD_SCALING,
+  type RewardScaling,
+} from "~/server/expeditions/rewards";
+import {
   resolveDungeonRun,
   type DungeonCombatRules,
   type DungeonCombatSnapshot,
@@ -41,6 +45,8 @@ export function estimateRecommendedHealth(params: {
       packSize: params.packSize,
       startingHealth: Number.POSITIVE_INFINITY,
       deathRules: NO_DEATH_RULES,
+      // Only damage is read here, so loot scaling does not matter.
+      scaling: DEFAULT_REWARD_SCALING,
       rules: params.rules,
       random,
     });
@@ -65,6 +71,7 @@ export function runDungeonSimulation(params: {
   packSize: number;
   startingHealth: number;
   deathRules: DungeonDeathRules;
+  scaling: RewardScaling;
   rules?: DungeonCombatRules;
   iterations: number;
 }) {

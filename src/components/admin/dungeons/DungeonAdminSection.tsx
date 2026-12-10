@@ -5,6 +5,7 @@ import { prisma } from "~/lib/prisma";
 import { getStageOptions } from "~/server/admin/projects";
 import { getStatGrowthRules } from "~/server/stats";
 import { getCombatConfig } from "~/server/combat/config";
+import { getRewardScaling } from "~/server/expeditions/config";
 
 /** Dungeon editor for every dungeon, or only one region's when locationId is set. */
 export async function DungeonAdminSection({
@@ -22,6 +23,7 @@ export async function DungeonAdminSection({
     statGrowth,
     combatConfig,
     stages,
+    scaling,
   ] = await Promise.all([
     prisma.dungeonConfig.findUnique({ where: { id: 1 } }),
     prisma.dungeon.findMany({
@@ -73,6 +75,7 @@ export async function DungeonAdminSection({
     getStatGrowthRules(),
     getCombatConfig(),
     getStageOptions(),
+    getRewardScaling("DUNGEON"),
   ]);
 
   return (
@@ -121,6 +124,7 @@ export async function DungeonAdminSection({
         items={items}
         statGrowth={statGrowth}
         combatConfig={combatConfig}
+        scaling={scaling}
         locationId={locationId}
       />
     </>

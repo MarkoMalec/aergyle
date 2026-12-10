@@ -20,6 +20,7 @@ import { rollInclusive } from "~/server/expeditions/random";
 import {
   calculateExpeditionRewardModifiers,
   round2,
+  type RewardScaling,
 } from "~/server/expeditions/rewards";
 import type { ComputedStats } from "~/types/stats";
 
@@ -132,6 +133,7 @@ export type DungeonResolutionInput = {
   /** Monsters fighting the character at once; 1 = one at a time. */
   packSize: number;
   deathRules: DungeonDeathRules;
+  scaling: RewardScaling;
   /** Omitted: the original combat model (see StrikeRules). */
   rules?: DungeonCombatRules;
   random?: () => number;
@@ -234,6 +236,7 @@ export function resolveDungeonRun(
     luck: combat.luck,
     efficiency: 0,
     quantityMultiplier: 1,
+    scaling: input.scaling,
   });
 
   const lineup: DungeonMonsterPoolEntry[] = [];

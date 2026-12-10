@@ -15,6 +15,7 @@ import {
   type DungeonMonsterPoolEntry,
 } from "~/server/dungeons/resolver";
 import { runDungeonSimulation } from "~/server/dungeons/simulator";
+import type { RewardScaling } from "~/server/expeditions/rewards";
 import type { StatType } from "~/generated/prisma/enums";
 import {
   calculateFinalStatsFromTotals,
@@ -314,10 +315,11 @@ export function BalancePreview(props: {
   monsters: Map<number, AdminCreature>;
   character: TestCharacter;
   rules: DungeonDeathRules;
+  scaling: RewardScaling;
   /** Armor rules for this dungeon's level and the test character's level. */
   combatRules: DungeonCombatRules;
 }) {
-  const { character, packSize, rules, combatRules } = props;
+  const { character, packSize, rules, combatRules, scaling } = props;
   const pool = useMemo(
     () => buildPool(props.population, props.monsters, character.level),
     [props.population, props.monsters, character.level],
@@ -340,13 +342,14 @@ export function BalancePreview(props: {
           packSize,
           startingHealth: character.health,
           deathRules: rules,
+          scaling,
           rules: combatRules,
           iterations: 1_000,
         }),
       );
     }, 300);
     return () => window.clearTimeout(timer);
-  }, [pool, character, packSize, rules, combatRules]);
+  }, [pool, character, packSize, rules, combatRules, scaling]);
 
   const minMonsters = pool.reduce((sum, monster) => sum + monster.minCount, 0);
   const maxMonsters = pool.reduce((sum, monster) => sum + monster.maxCount, 0);

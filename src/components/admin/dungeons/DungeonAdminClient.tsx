@@ -26,6 +26,7 @@ import { Button } from "~/components/ui/button";
 import type { StatType } from "~/generated/prisma/enums";
 import type { StatGrowthRule } from "~/utils/stats";
 import type { CombatConfig } from "~/server/combat/rules";
+import type { RewardScaling } from "~/server/expeditions/rewards";
 
 type Config = {
   minimumHealthToStartPercent: number;
@@ -129,6 +130,7 @@ export function DungeonAdminClient(props: {
   items: AdminItemOption[];
   statGrowth: Record<StatType, StatGrowthRule>;
   combatConfig: CombatConfig;
+  scaling: RewardScaling;
   /** Set on a region page: only that region's dungeons, no global rules or bestiary. */
   locationId?: number;
 }) {
@@ -223,6 +225,7 @@ export function DungeonAdminClient(props: {
               character={character}
               rules={rules}
               combatConfig={props.combatConfig}
+              scaling={props.scaling}
               defaultOpen={dungeon.id === createdId}
             />
           ))}

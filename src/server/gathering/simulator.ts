@@ -1,4 +1,7 @@
-import { calculateExpeditionEffectiveFindChance } from "~/server/expeditions/rewards";
+import {
+  calculateExpeditionEffectiveFindChance,
+  type RewardScaling,
+} from "~/server/expeditions/rewards";
 import {
   calculateGatheringRewardModifiers,
   calculateGatheringRewards,
@@ -13,6 +16,7 @@ export type GatheringSimulationInput = {
   skillLevel: number;
   luck: number;
   gatheringEfficiency: number;
+  scaling: RewardScaling;
   iterations: number;
   random?: () => number;
 };
@@ -70,6 +74,7 @@ export function runGatheringSimulation(
       skillLevel: input.skillLevel,
       luck: input.luck,
       gatheringEfficiency: input.gatheringEfficiency,
+      scaling: input.scaling,
       random: input.random,
     });
 
@@ -101,7 +106,7 @@ export function runGatheringSimulation(
         ...resource,
         effectiveChance: calculateExpeditionEffectiveFindChance(
           resource.baseChance,
-          modifiers.findModifierPercent,
+          modifiers,
         ),
         foundExpeditions: total.foundExpeditions,
         expeditionFindRate: total.foundExpeditions / iterations,

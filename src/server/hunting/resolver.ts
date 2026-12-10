@@ -17,6 +17,7 @@ import { rollInclusive } from "~/server/expeditions/random";
 import {
   calculateExpeditionRewardModifiers,
   type ExpeditionRewardModifiers,
+  type RewardScaling,
 } from "~/server/expeditions/rewards";
 
 export type HuntingCreaturePoolEntry = CreatureAttackProfile & {
@@ -76,6 +77,7 @@ export type HuntingResolutionInput = {
   skillLevel: number;
   luck: number;
   huntingEfficiency: number;
+  scaling: RewardScaling;
   defenses: HuntingDefenseSnapshot;
   /** Armor rules against this ground's animals; omitted: the original model. */
   rules?: StrikeRules;
@@ -157,6 +159,7 @@ export function resolveHuntingExpedition(
           luck: input.luck,
           efficiency: input.huntingEfficiency,
           quantityMultiplier: input.quantityMultiplier,
+          scaling: input.scaling,
         }),
       },
     };
@@ -168,6 +171,7 @@ export function resolveHuntingExpedition(
     luck: input.luck,
     efficiency: input.huntingEfficiency,
     quantityMultiplier: input.quantityMultiplier,
+    scaling: input.scaling,
   });
   const dangerScale = clamp(
     input.dangerMultiplier * input.globalDangerMultiplier,

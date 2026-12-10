@@ -8,6 +8,7 @@ import {
   type DungeonCombatSnapshot,
 } from "~/server/dungeons/resolver";
 import { createExpeditionRandom } from "~/server/expeditions/random";
+import { DEFAULT_REWARD_SCALING } from "~/server/expeditions/rewards";
 import { resolveEffectiveItemStats } from "~/utils/itemInstanceStats";
 import {
   aggregateStatValues,
@@ -191,6 +192,8 @@ export function dungeonSurvival(
       packSize: dungeon.packSize,
       startingHealth: combat.maxHealth,
       deathRules: { keepChance: 0, quantityPercent: 0 },
+      // Only survival is read here, so loot scaling does not matter.
+      scaling: DEFAULT_REWARD_SCALING,
       rules,
       random,
     });
