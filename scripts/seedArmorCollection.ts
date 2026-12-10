@@ -118,14 +118,7 @@ async function main() {
           );
       }
       const locations = await tx.location.findMany({ select: { id: true } });
-      const vendors = await tx.npc.findMany({
-        where: { enabled: true, settlementId: { not: null } },
-        select: { id: true, profession: { select: { name: true } } },
-      });
-      if (!locations.length || !vendors.length)
-        throw new Error(
-          "At least one location and one enabled settlement vendor are required",
-        );
+      if (!locations.length) throw new Error("At least one location is required");
       const existing = await tx.item.findMany({
         where: {
           OR: [
@@ -256,44 +249,6 @@ async function main() {
                 `${craft.name}: recipe is disabled at a location`,
               );
           }
-      }
-      for (const blueprint of blueprints) {
-        const itemId = ids.get(blueprint.name);
-        if (!itemId) continue;
-        const craft = crafts.find(
-          (item) => item.name === blueprint.requiredForItemName,
-        )!;
-        const profession =
-          craft.actionType === "TAILORING" ? "tailor" : "blacksmith";
-        const specialists = vendors.filter(
-          (vendor) => vendor.profession?.name.toLowerCase() === profession,
-        );
-        const sellers = specialists.length ? specialists : vendors;
-        const offers = await tx.npcOffer.findMany({
-          where: {
-            itemId,
-            npcId: { in: sellers.map((vendor) => vendor.id) },
-            enabled: true,
-            availableFrom: null,
-            availableUntil: null,
-            requiredStageId: null,
-          },
-        });
-        for (const seller of sellers) {
-          if (!offers.some((offer) => offer.npcId === seller.id)) {
-            if (mode === "--verify")
-              throw new Error(`${blueprint.name}: vendor offer missing`);
-            if (mode === "--apply")
-              await tx.npcOffer.create({
-                data: {
-                  npcId: seller.id,
-                  itemId,
-                  price: blueprint.price,
-                  enabled: true,
-                },
-              });
-          }
-        }
       }
     },
     { maxWait: 10000, timeout: 180000 },

@@ -1,6 +1,6 @@
 # Armor collection
 
-Each set has eight pieces. The six crafted sets consume a separate physical blueprint per piece; blueprints are sold by an enabled settlement tailor or blacksmith, with other enabled settlement merchants used as a fallback when a specialist is absent. Crafting recipes appear at locations. Blueprints are consumed on use.
+Each set has eight pieces. The six crafted sets consume a separate physical blueprint per piece; blueprints have no source yet (NPC offers were removed on 2026-12-10). Crafting recipes appear at locations. Blueprints are consumed on use.
 
 | Acquisition | Set                   | Rarity    | Level | Role                                          | Production                           |
 | ----------- | --------------------- | --------- | ----: | --------------------------------------------- | ------------------------------------ |
